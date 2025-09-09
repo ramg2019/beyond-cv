@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Database Schema - Beyond CV</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #f5f5f5; 
+        }
+        .panel { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 10px 0; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn { 
+            background: #4CAF50; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 5px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .btn:hover { background: #45a049; }
+        .btn.danger { background: #f44336; }
+        .btn.danger:hover { background: #da190b; }
+        .output { 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6; 
+            border-radius: 5px; 
+            padding: 15px; 
+            margin: 10px 0; 
+            font-family: monospace; 
+            white-space: pre-wrap; 
+            max-height: 400px; 
+            overflow-y: auto;
+        }
+        .success { color: #10B981; font-weight: bold; }
+        .error { color: #EF4444; font-weight: bold; }
+        .warning { color: #F59E0B; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Fix Database Schema - Beyond CV</h1>
+    
+    <div class="panel">
+        <h2>Diagnóstico de Base de Datos</h2>
+        <button class="btn" onclick="checkTableStructure()">🔍 Verificar Estructura de user_cvs</button>
+        <button class="btn" onclick="checkUserAuth()">👤 Verificar Usuario Autenticado</button>
+        <div id="diagnostic-output" class="output">Haz click en "Verificar Estructura" para empezar...</div>
+    </div>
+
+    <div class="panel">
+        <h2>Corrección de Schema</h2>
+        <button class="btn" onclick="createContentColumn()">➕ Crear Columna 'content'</button>
+        <button class="btn" onclick="migrateExistingData()">📦 Migrar Datos Existentes</button>
+        <button class="btn danger" onclick="recreateTable()">🔄 Recrear Tabla (Destructivo)</button>
+        <div id="fix-output" class="output">Primero verifica la estructura antes de aplicar correcciones...</div>
+    </div>
+
+    <div class="panel">
+        <h2>Prueba de Guardado</h2>
+        <button class="btn" onclick="testSaveCV()">💾 Probar Guardar CV</button>
+        <button class="btn" onclick="listUserCVs()">📄 Listar CVs del Usuario</button>
+        <div id="test-output" class="output">Realiza las correcciones antes de probar...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function log(message, type = 'info', outputId = 'diagnostic-output') {
+            const output = document.getElementById(outputId);
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            output.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`${prefix} ${message}`);
+        }
+
+        async function checkUserAuth() {
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error || !user) {
+                    await log('No hay usuario autenticado. Redirigiendo a auth.html...', 'warning');
+                    setTimeout(() => {
+                        window.location.href = 'auth.html';
+                    }, 2000);
+                    return null;
+                }
+                
+                await log(`Usuario autenticado: ${user.email} (ID: ${user.id})`, 'success');
+                return user;
+            } catch (error) {
+                await log(`Error verificando autenticación: ${error.message}`, 'error');
+                return null;
+            }
+        }
+
+        async function checkTableStructure() {
+            await log('🔍 Verificando estructura de tabla user_cvs...', 'info');
+            
+            const user = await checkUserAuth();
+            if (!user) return;
+
+            try {
+                // First, let's try to see what tables exist
+                const { data: tables, error: tablesError } = await supabase
+                    .from('information_schema.tables')
+                    .select('table_name')
+                    .eq('table_schema', 'public');
+
+                if (tablesError) {
+                    await log(`Error listando tablas: ${tablesError.message}`, 'warning');
+                } else {
+                    await log(`Tablas disponibles: ${tables.map(t => t.table_name).join(', ')}`, 'info');
+                }
+
+                // Try to query the user_cvs table structure
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .select('*')
+                    .limit(1);
+
+                if (error) {
+                    if (error.message.includes('relation "user_cvs" does not exist')) {
+                        await log('❌ Tabla user_cvs no existe. Necesita ser creada.', 'error');
+                    } else {
+                        await log(`Error consultando user_cvs: ${error.message}`, 'error');
+                    }
+                } else {
+                    await log('✅ Tabla user_cvs existe y es accesible', 'success');
+                    
+                    // Try to get column information
+                    const { data: columns, error: colError } = await supabase
+                        .from('information_schema.columns')
+                        .select('column_name, data_type')
+                        .eq('table_name', 'user_cvs')
+                        .eq('table_schema', 'public');
+
+                    if (colError) {
+                        await log(`Error obteniendo columnas: ${colError.message}`, 'warning');
+                    } else {
+                        await log('Columnas existentes:', 'info');
+                        columns.forEach(col => {
+                            const hasContent = col.column_name === 'content';
+                            const status = hasContent ? '✅' : '  ';
+                            log(`${status} ${col.column_name} (${col.data_type})`, hasContent ? 'success' : 'info');
+                        });
+                        
+                        const hasContentColumn = columns.some(col => col.column_name === 'content');
+                        if (!hasContentColumn) {
+                            await log('❌ Columna "content" NO existe. Necesita ser creada.', 'error');
+                        } else {
+                            await log('✅ Columna "content" existe.', 'success');
+                        }
+                    }
+                }
+            } catch (error) {
+                await log(`Error inesperado: ${error.message}`, 'error');
+            }
+        }
+
+        async function createContentColumn() {
+            await log('➕ Creando columna "content"...', 'info', 'fix-output');
+            
+            const user = await checkUserAuth();
+            if (!user) return;
+
+            try {
+                // Execute raw SQL to add the content column
+                const { data, error } = await supabase.rpc('exec_sql', {
+                    sql: `
+                        DO $$
+                        BEGIN
+                            -- Add content column if it doesn't exist
+                            IF NOT EXISTS (
+                                SELECT 1 FROM information_schema.columns 
+                                WHERE table_name = 'user_cvs' AND column_name = 'content'
+                            ) THEN
+                                ALTER TABLE user_cvs ADD COLUMN content JSONB;
+                                RAISE NOTICE 'Column content added successfully';
+                            ELSE
+                                RAISE NOTICE 'Column content already exists';
+                            END IF;
+                        END $$;
+                    `
+                });
+
+                if (error) {
+                    // If RPC doesn't exist, try direct approach
+                    const { data: directData, error: directError } = await supabase
+                        .from('user_cvs')
+                        .select('content')
+                        .limit(1);
+
+                    if (directError && directError.message.includes('column "content" does not exist')) {
+                        await log('La columna content no existe y no se puede crear via client.', 'error', 'fix-output');
+                        await log('Necesitas ejecutar este SQL en el SQL Editor de Supabase:', 'warning', 'fix-output');
+                        await log('ALTER TABLE user_cvs ADD COLUMN content JSONB;', 'info', 'fix-output');
+                    } else if (directError) {
+                        await log(`Error verificando columna: ${directError.message}`, 'error', 'fix-output');
+                    } else {
+                        await log('✅ Columna content ya existe o fue creada exitosamente', 'success', 'fix-output');
+                    }
+                } else {
+                    await log('✅ Comando SQL ejecutado. Verificando resultado...', 'success', 'fix-output');
+                    await checkTableStructure();
+                }
+            } catch (error) {
+                await log(`Error creando columna: ${error.message}`, 'error', 'fix-output');
+            }
+        }
+
+        async function recreateTable() {
+            if (!confirm('¿Estás seguro? Esto eliminará todos los CVs existentes.')) {
+                return;
+            }
+
+            await log('🔄 Recreando tabla user_cvs...', 'warning', 'fix-output');
+            
+            const user = await checkUserAuth();
+            if (!user) return;
+
+            const sqlCommands = `
+                -- Drop existing table if exists
+                DROP TABLE IF EXISTS user_cvs;
+
+                -- Create user_cvs table with proper structure
+                CREATE TABLE user_cvs (
+                    id BIGSERIAL PRIMARY KEY,
+                    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+                    title TEXT NOT NULL,
+                    content JSONB NOT NULL DEFAULT '{}',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+
+                -- Enable RLS
+                ALTER TABLE user_cvs ENABLE ROW LEVEL SECURITY;
+
+                -- Create policies
+                CREATE POLICY "Users can view own CVs" ON user_cvs
+                    FOR SELECT USING (auth.uid() = user_id);
+
+                CREATE POLICY "Users can insert own CVs" ON user_cvs
+                    FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+                CREATE POLICY "Users can update own CVs" ON user_cvs
+                    FOR UPDATE USING (auth.uid() = user_id);
+
+                CREATE POLICY "Users can delete own CVs" ON user_cvs
+                    FOR DELETE USING (auth.uid() = user_id);
+            `;
+
+            await log('SQL Commands to execute in Supabase SQL Editor:', 'info', 'fix-output');
+            await log(sqlCommands, 'info', 'fix-output');
+            await log('⚠️ Copia y pega estos comandos en el SQL Editor de Supabase Dashboard', 'warning', 'fix-output');
+        }
+
+        async function testSaveCV() {
+            await log('💾 Probando guardado de CV...', 'info', 'test-output');
+            
+            const user = await checkUserAuth();
+            if (!user) return;
+
+            try {
+                const testCV = {
+                    user_id: user.id,
+                    title: 'CV de Prueba - ' + new Date().toLocaleString(),
+                    content: {
+                        personal: {
+                            firstName: 'Juan',
+                            lastName: 'Pérez',
+                            email: 'juan@example.com',
+                            phone: '123-456-7890'
+                        },
+                        experience: [
+                            {
+                                jobTitle: 'Desarrollador',
+                                company: 'Tech Corp',
+                                startDate: '2020-01',
+                                endDate: '2023-12'
+                            }
+                        ],
+                        education: [],
+                        technicalSkills: ['JavaScript', 'Python'],
+                        softSkills: ['Comunicación', 'Trabajo en equipo'],
+                        languages: [],
+                        certifications: []
+                    }
+                };
+
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .insert(testCV)
+                    .select();
+
+                if (error) {
+                    await log(`❌ Error guardando: ${error.message}`, 'error', 'test-output');
+                } else {
+                    await log(`✅ CV guardado exitosamente! ID: ${data[0].id}`, 'success', 'test-output');
+                    await log(`Datos guardados: ${JSON.stringify(data[0], null, 2)}`, 'info', 'test-output');
+                }
+            } catch (error) {
+                await log(`Error inesperado: ${error.message}`, 'error', 'test-output');
+            }
+        }
+
+        async function listUserCVs() {
+            await log('📄 Listando CVs del usuario...', 'info', 'test-output');
+            
+            const user = await checkUserAuth();
+            if (!user) return;
+
+            try {
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    await log(`❌ Error consultando CVs: ${error.message}`, 'error', 'test-output');
+                } else {
+                    if (data.length === 0) {
+                        await log('No hay CVs guardados para este usuario', 'info', 'test-output');
+                    } else {
+                        await log(`Encontrados ${data.length} CV(s):`, 'success', 'test-output');
+                        data.forEach((cv, index) => {
+                            log(`${index + 1}. ${cv.title} (ID: ${cv.id})`, 'info', 'test-output');
+                            log(`   Creado: ${new Date(cv.created_at).toLocaleString()}`, 'info', 'test-output');
+                        });
+                    }
+                }
+            } catch (error) {
+                await log(`Error inesperado: ${error.message}`, 'error', 'test-output');
+            }
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', function() {
+            log('🔧 Database Schema Fixer loaded', 'info');
+            log('Haz click en "Verificar Estructura" para empezar el diagnóstico', 'info');
+        });
+    </script>
+</body>
+</html>

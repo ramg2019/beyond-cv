@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Generador de Funciones Laborales - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .test-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 5px;
+        }
+        .ai-improve-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        .suggested-functions-area {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            background: #f0fdf4;
+        }
+        .suggested-functions-list {
+            margin: 10px 0;
+        }
+        .result {
+            background: #ecfdf5;
+            border: 1px solid #d1fae5;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Generador de Funciones Laborales</h1>
+        <p>Prueba específica para verificar que el botón IA de experiencias laborales funcione correctamente</p>
+
+        <div class="test-section">
+            <h3>📝 Simulador de Experiencia Laboral</h3>
+            <p>Completa los datos y prueba el botón IA:</p>
+            
+            <div class="experience-item">
+                <div class="form-group">
+                    <label>
+                        Puesto de Trabajo
+                    </label>
+                    <input type="text" name="jobTitle[]" placeholder="Ej: Desarrollador Senior" value="Ingeniero Ambiental">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        Empresa
+                    </label>
+                    <input type="text" name="company[]" placeholder="Ej: Tech Solutions Inc." value="EcoTech Solutions">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        Descripción de Responsabilidades
+                        <button type="button" class="ai-improve-btn" onclick="generateJobFunctions(this)" title="Generar funciones sugeridas con IA">
+                            <i class="fas fa-magic"></i>
+                            <span>IA</span>
+                        </button>
+                    </label>
+                    <textarea name="jobDescription[]" rows="6" placeholder="• Desarrollé aplicaciones web usando React y Node.js
+• Lideré un equipo de 3 desarrolladores junior
+• Implementé mejoras que redujeron el tiempo de carga en 40%"></textarea>
+                    
+                    <!-- Suggested Functions Area -->
+                    <div class="suggested-functions-area">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                            <h4 style="margin: 0; color: #059669; font-size: 0.9rem;">
+                                <i class="fas fa-lightbulb"></i> Funciones Sugeridas por IA
+                            </h4>
+                            <button type="button" onclick="this.closest('.suggested-functions-area').style.display='none'" 
+                                    style="background: none; border: none; color: #6b7280; cursor: pointer; font-size: 1rem;">×</button>
+                        </div>
+                        <div class="suggested-functions-list"></div>
+                        <div style="text-align: center; margin-top: 10px;">
+                            <button type="button" class="add-all-functions-btn" onclick="addAllSuggestedFunctions(this)"
+                                    style="background: #059669; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">
+                                ✅ Agregar Todas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Tests Rápidos</h3>
+            <button class="btn" onclick="testDifferentJobs()">🎯 Probar Diferentes Profesiones</button>
+            <button class="btn" onclick="checkFunctions()">🔍 Verificar Funciones Cargadas</button>
+            
+            <div id="testResults" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Profesiones de Prueba</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                <button class="btn" onclick="setJob('Enfermera Registrada', 'Hospital General')">👩‍⚕️ Enfermera</button>
+                <button class="btn" onclick="setJob('Médico General', 'Clínica Familiar')">🩺 Médico</button>
+                <button class="btn" onclick="setJob('Profesor de Matemáticas', 'Colegio San José')">👨‍🏫 Profesor</button>
+                <button class="btn" onclick="setJob('Abogado Corporativo', 'Bufete Legal')">⚖️ Abogado</button>
+                <button class="btn" onclick="setJob('Arquitecto Senior', 'Estudio Arquitectura')">🏗️ Arquitecto</button>
+                <button class="btn" onclick="setJob('Psicólogo Clínico', 'Centro Salud Mental')">🧠 Psicólogo</button>
+                <button class="btn" onclick="setJob('Consultor de Negocios', 'McKinsey')">👔 Consultor</button>
+                <button class="btn" onclick="setJob('Desarrollador Full-Stack', 'Tech Startup')">👨‍💻 Desarrollador</button>
+                <button class="btn" onclick="setJob('Diseñador UX/UI', 'Design Agency')">🎨 Diseñador</button>
+                <button class="btn" onclick="setJob('Especialista Marketing Digital', 'E-commerce')">📈 Marketing</button>
+                <button class="btn" onclick="setJob('Gerente de Ventas', 'Software Company')">💼 Ventas</button>
+                <button class="btn" onclick="setJob('Analista de Datos', 'Fintech')">📊 Analista</button>
+                <button class="btn" onclick="setJob('Gerente de Proyectos', 'Consultora')">👔 Gerente</button>
+                <button class="btn" onclick="setJob('Ingeniero Civil', 'Constructora')">🔧 Ingeniero</button>
+                <button class="btn" onclick="setJob('Contador Senior', 'Auditora')">💰 Contador</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        // Job Functions Generator (copied from create-cv.html)
+        async function generateJobFunctions(button) {
+            console.log('🔧 Generating job functions...');
+            
+            // Get the experience item container
+            const experienceItem = button.closest('.experience-item');
+            if (!experienceItem) {
+                console.error('❌ Experience item not found');
+                return;
+            }
+            
+            // Get job title and company
+            const jobTitle = experienceItem.querySelector('input[name="jobTitle[]"]')?.value?.trim() || '';
+            const company = experienceItem.querySelector('input[name="company[]"]')?.value?.trim() || '';
+            
+            if (!jobTitle && !company) {
+                alert('Por favor, completa al menos el puesto de trabajo o la empresa antes de generar funciones.');
+                return;
+            }
+            
+            // Show loading state
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Generando...</span>';
+            
+            try {
+                // Generate functions using local AI
+                const suggestedFunctions = generateJobFunctionsLocal(jobTitle, company);
+                
+                // Display suggestions
+                displayJobFunctionsSuggestions(experienceItem, suggestedFunctions);
+                
+            } catch (error) {
+                console.error('❌ Error generating job functions:', error);
+                alert('Error al generar funciones. Inténtalo de nuevo.');
+            } finally {
+                // Restore button
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-magic"></i> <span>IA</span>';
+            }
+        }
+
+        // Generate job functions using local AI
+        function generateJobFunctionsLocal(jobTitle, company) {
+            console.log(`🧠 Generating functions for: ${jobTitle} at ${company}`);
+            
+            // Detect profession and industry
+            const profession = detectProfessionFromJobTitle(jobTitle);
+            
+            // Function templates by profession
+            const functionTemplates = {
+                'enfermera': [
+                    'Brindé atención directa y personalizada a pacientes de diversas edades',
+                    'Administré medicamentos y realicé procedimientos médicos bajo protocolo',
+                    'Monitoré signos vitales y documenté el progreso de los pacientes',
+                    'Colaboré con el equipo médico para desarrollar planes de cuidado',
+                    'Eduqué a pacientes y familiares sobre cuidados de salud y prevención',
+                    'Mantuve registros médicos precisos y actualizados en sistemas digitales'
+                ],
+                'medico': [
+                    'Realicé diagnósticos precisos basados en examen clínico y estudios complementarios',
+                    'Prescribí tratamientos médicos personalizados según las necesidades del paciente',
+                    'Coordiné con especialistas para brindar atención integral',
+                    'Realicé procedimientos médicos menores y de emergencia',
+                    'Mantuve actualización continua en avances médicos y protocolos',
+                    'Brindé educación médica preventiva a pacientes y comunidad'
+                ],
+                'profesor': [
+                    'Diseñé planes de estudio alineados con objetivos educativos institucionales',
+                    'Implementé metodologías pedagógicas innovadoras para facilitar el aprendizaje',
+                    'Evalué el progreso académico y brindé retroalimentación constructiva',
+                    'Utilicé tecnologías educativas para enriquecer la experiencia de aprendizaje',
+                    'Colaboré con padres de familia para apoyar el desarrollo integral del estudiante',
+                    'Participé en programas de formación continua y desarrollo profesional'
+                ],
+                'abogado': [
+                    'Brindé asesoría jurídica especializada en diversas ramas del derecho',
+                    'Representé clientes en procesos judiciales y administrativos',
+                    'Redacté contratos, demandas y documentos legales complejos',
+                    'Negocié acuerdos extrajudiciales para resolver conflictos',
+                    'Realicé investigación jurídica y análisis de precedentes legales',
+                    'Mantuve actualización constante en cambios normativos y jurisprudencia'
+                ],
+                'arquitecto': [
+                    'Diseñé proyectos arquitectónicos funcionales y estéticamente atractivos',
+                    'Desarrollé planos técnicos y especificaciones de construcción',
+                    'Coordiné con ingenieros y contratistas durante la ejecución del proyecto',
+                    'Realicé supervisión de obra para asegurar cumplimiento de diseño',
+                    'Integré principios de sostenibilidad y eficiencia energética',
+                    'Gestioné permisos y trámites municipales para proyectos de construcción'
+                ],
+                'psicologo': [
+                    'Realicé evaluaciones psicológicas integrales utilizando pruebas estandarizadas',
+                    'Brindé terapia individual y grupal adaptada a necesidades específicas',
+                    'Desarrollé planes de tratamiento basados en evidencia científica',
+                    'Colaboré con equipos interdisciplinarios para atención integral',
+                    'Implementé programas de prevención y promoción de salud mental',
+                    'Mantuve confidencialidad y ética profesional en todos los casos'
+                ],
+                'consultor': [
+                    'Analicé procesos empresariales y identifiqué áreas de mejora',
+                    'Desarrollé estrategias personalizadas para optimizar operaciones',
+                    'Facilité workshops y sesiones de capacitación para equipos',
+                    'Presenté recomendaciones ejecutivas con base en análisis de datos',
+                    'Implementé soluciones y realicé seguimiento de resultados',
+                    'Mantuve relaciones de largo plazo con clientes estratégicos'
+                ],
+                'general': [
+                    'Colaboré efectivamente con equipos de trabajo para alcanzar objetivos comunes',
+                    'Gestioné tareas y proyectos cumpliendo con plazos establecidos',
+                    'Comuniqué de manera clara y efectiva con clientes y colegas',
+                    'Resolví problemas de manera creativa y proactiva',
+                    'Mantuve estándares de calidad en todas las actividades realizadas',
+                    'Contribuí al ambiente de trabajo positivo y productivo'
+                ],
+                'desarrollador': [
+                    'Desarrollé y mantuve aplicaciones web utilizando tecnologías modernas',
+                    'Colaboré con equipos multidisciplinarios para implementar nuevas funcionalidades',
+                    'Optimicé el rendimiento del código y mejoré la experiencia del usuario',
+                    'Participé en revisiones de código y implementé mejores prácticas',
+                    'Resolví problemas técnicos complejos y brindé soporte a usuarios',
+                    'Integré APIs y servicios externos para ampliar la funcionalidad'
+                ],
+                'diseñador': [
+                    'Creé diseños visuales coherentes siguiendo la identidad de marca',
+                    'Desarrollé prototipos y wireframes para nuevos productos digitales',
+                    'Colaboré con equipos de desarrollo para implementar diseños',
+                    'Realicé investigación de usuarios para mejorar la experiencia',
+                    'Mantuve y actualicé sistemas de diseño y guías de estilo',
+                    'Presenté conceptos creativos a clientes y stakeholders'
+                ],
+                'marketing': [
+                    'Planifiqué y ejecuté campañas de marketing digital multicanal',
+                    'Analicé métricas de rendimiento y optimicé estrategias',
+                    'Gestioné presupuestos publicitarios y maximicé el ROI',
+                    'Creé contenido atractivo para redes sociales y blog',
+                    'Coordiné con equipos de ventas para alinear estrategias',
+                    'Implementé herramientas de automatización de marketing'
+                ],
+                'ventas': [
+                    'Identifiqué y desarrollé nuevas oportunidades de negocio',
+                    'Construí relaciones sólidas con clientes potenciales y existentes',
+                    'Negocié contratos y cerré ventas superando objetivos',
+                    'Realicé presentaciones persuasivas de productos y servicios',
+                    'Mantuve seguimiento post-venta para asegurar satisfacción',
+                    'Colaboré con marketing para generar leads cualificados'
+                ],
+                'analista': [
+                    'Analicé grandes volúmenes de datos para identificar tendencias',
+                    'Creé reportes ejecutivos y dashboards interactivos',
+                    'Desarrollé modelos predictivos para apoyar decisiones estratégicas',
+                    'Automaticé procesos de análisis para mejorar la eficiencia',
+                    'Colaboré con diferentes departamentos para recopilar requerimientos',
+                    'Presenté insights accionables a la alta dirección'
+                ],
+                'gerente': [
+                    'Lideré equipos multidisciplinarios hacia el logro de objetivos',
+                    'Planifiqué recursos y gestioné presupuestos departamentales',
+                    'Implementé procesos de mejora continua y eficiencia operacional',
+                    'Desarrollé estrategias de crecimiento y expansión',
+                    'Mentoreé y desarrollé el talento del equipo',
+                    'Coordiné proyectos complejos con múltiples stakeholders'
+                ],
+                'ingeniero': [
+                    'Diseñé e implementé soluciones técnicas innovadoras',
+                    'Realicé análisis de sistemas y propuse mejoras técnicas',
+                    'Supervisé proyectos de ingeniería desde concepción hasta ejecución',
+                    'Aseguré el cumplimiento de estándares de calidad y seguridad',
+                    'Colaboré con equipos multidisciplinarios en proyectos complejos',
+                    'Optimicé procesos para mejorar eficiencia y reducir costos'
+                ],
+                'contador': [
+                    'Gestioné procesos contables y elaboré estados financieros',
+                    'Realicé análisis financiero y reportes ejecutivos',
+                    'Implementé controles internos para asegurar cumplimiento fiscal',
+                    'Coordiné auditorías externas y procesos de cierre mensual',
+                    'Automaticé procesos contables para mejorar eficiencia',
+                    'Asesoré a la gerencia en decisiones financieras estratégicas'
+                ]
+            };
+            
+            // Get base functions for the profession
+            const baseFunctions = functionTemplates[profession] || functionTemplates['desarrollador'];
+            
+            // Randomly select 4-6 functions
+            const shuffled = [...baseFunctions].sort(() => 0.5 - Math.random());
+            const selectedFunctions = shuffled.slice(0, Math.floor(Math.random() * 3) + 4);
+            
+            return selectedFunctions;
+        }
+
+        // Detect profession from job title
+        function detectProfessionFromJobTitle(jobTitle) {
+            const title = jobTitle.toLowerCase();
+            
+            // Check in order of specificity (health and specific professions first)
+            if (title.includes('enfermera') || title.includes('enfermero') || title.includes('nurse')) {
+                return 'enfermera';
+            } else if (title.includes('médico') || title.includes('medico') || title.includes('doctor') || title.includes('physician')) {
+                return 'medico';
+            } else if (title.includes('profesor') || title.includes('docente') || title.includes('maestro') || title.includes('teacher') || title.includes('instructor')) {
+                return 'profesor';
+            } else if (title.includes('abogado') || title.includes('lawyer') || title.includes('jurídico') || title.includes('legal')) {
+                return 'abogado';
+            } else if (title.includes('arquitecto') || title.includes('architect')) {
+                return 'arquitecto';
+            } else if (title.includes('psicologo') || title.includes('psicólogo') || title.includes('psychologist') || title.includes('terapeuta')) {
+                return 'psicologo';
+            } else if (title.includes('consultor') || title.includes('consultant') || title.includes('asesor') || title.includes('advisor')) {
+                return 'consultor';
+            } else if (title.includes('desarrollador') || title.includes('programador') || title.includes('developer') || title.includes('software')) {
+                return 'desarrollador';
+            } else if (title.includes('diseñador') || title.includes('designer') || title.includes('ux') || title.includes('ui')) {
+                return 'diseñador';
+            } else if (title.includes('marketing') || title.includes('publicidad') || title.includes('seo')) {
+                return 'marketing';
+            } else if (title.includes('ventas') || title.includes('comercial') || title.includes('sales')) {
+                return 'ventas';
+            } else if (title.includes('analista') || title.includes('analyst') || title.includes('data')) {
+                return 'analista';
+            } else if (title.includes('gerente') || title.includes('manager') || title.includes('director') || title.includes('líder')) {
+                return 'gerente';
+            } else if (title.includes('ingeniero') || title.includes('engineer') || title.includes('técnico')) {
+                return 'ingeniero';
+            } else if (title.includes('contador') || title.includes('contable') || title.includes('financiero')) {
+                return 'contador';
+            } else {
+                return 'general'; // Generic fallback
+            }
+        }
+
+        // Display job functions suggestions
+        function displayJobFunctionsSuggestions(experienceItem, suggestedFunctions) {
+            const suggestionsArea = experienceItem.querySelector('.suggested-functions-area');
+            const functionsList = suggestionsArea.querySelector('.suggested-functions-list');
+            
+            // Clear previous suggestions
+            functionsList.innerHTML = '';
+            
+            // Create suggestions
+            suggestedFunctions.forEach((func, index) => {
+                const functionDiv = document.createElement('div');
+                functionDiv.style.cssText = `
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 8px 12px;
+                    margin: 5px 0;
+                    background: white;
+                    border: 1px solid #d1fae5;
+                    border-radius: 6px;
+                    font-size: 0.85rem;
+                    line-height: 1.4;
+                `;
+                
+                functionDiv.innerHTML = `
+                    <span style="flex: 1; color: #065f46;">• ${func}</span>
+                    <button onclick="addSingleFunction(this, '${func.replace(/'/g, "\\\\'")}')" 
+                            style="background: #10b981; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-left: 10px;">
+                        ➕ Agregar
+                    </button>
+                `;
+                
+                functionsList.appendChild(functionDiv);
+            });
+            
+            // Show the suggestions area
+            suggestionsArea.style.display = 'block';
+            
+            // Scroll to suggestions
+            suggestionsArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            console.log('✅ Job function suggestions displayed');
+        }
+
+        // Add single function to textarea
+        function addSingleFunction(button, functionText) {
+            const experienceItem = button.closest('.experience-item');
+            const textarea = experienceItem.querySelector('textarea[name="jobDescription[]"]');
+            
+            // Get current content
+            const currentContent = textarea.value.trim();
+            
+            // Add function with bullet point
+            const newFunction = `• ${functionText}`;
+            const updatedContent = currentContent ? `${currentContent}\n${newFunction}` : newFunction;
+            
+            // Update textarea
+            textarea.value = updatedContent;
+            
+            // Disable button to prevent duplicates
+            button.disabled = true;
+            button.innerHTML = '✅';
+            button.style.background = '#6b7280';
+            
+            console.log('✅ Added single function:', functionText);
+        }
+
+        // Add all suggested functions
+        function addAllSuggestedFunctions(button) {
+            const experienceItem = button.closest('.experience-item');
+            const textarea = experienceItem.querySelector('textarea[name="jobDescription[]"]');
+            const functionsList = experienceItem.querySelector('.suggested-functions-list');
+            
+            // Get all function texts
+            const functions = [];
+            functionsList.querySelectorAll('span').forEach(span => {
+                const text = span.textContent.replace('• ', '').trim();
+                if (text) functions.push(`• ${text}`);
+            });
+            
+            // Get current content
+            const currentContent = textarea.value.trim();
+            
+            // Add all functions
+            const newContent = functions.join('\n');
+            const updatedContent = currentContent ? `${currentContent}\n${newContent}` : newContent;
+            
+            // Update textarea
+            textarea.value = updatedContent;
+            
+            // Hide suggestions area
+            experienceItem.querySelector('.suggested-functions-area').style.display = 'none';
+            
+            console.log(`✅ Added ${functions.length} functions to experience`);
+        }
+
+        // Test functions
+        function testDifferentJobs() {
+            const jobs = [
+                { title: 'Desarrollador Full-Stack', company: 'Tech Startup' },
+                { title: 'Diseñador UX/UI', company: 'Design Agency' },
+                { title: 'Especialista Marketing Digital', company: 'E-commerce' },
+                { title: 'Ingeniero Ambiental', company: 'EcoTech Solutions' }
+            ];
+            
+            let results = '🧪 Test Results:\n\n';
+            
+            jobs.forEach(job => {
+                const profession = detectProfessionFromJobTitle(job.title);
+                const functions = generateJobFunctionsLocal(job.title, job.company);
+                results += `${job.title} → ${profession} (${functions.length} funciones)\n`;
+            });
+            
+            document.getElementById('testResults').style.display = 'block';
+            document.getElementById('testResults').textContent = results;
+        }
+
+        function checkFunctions() {
+            const results = `🔍 Function Check:
+            
+generateJobFunctions: ${typeof generateJobFunctions}
+addSingleFunction: ${typeof addSingleFunction}
+addAllSuggestedFunctions: ${typeof addAllSuggestedFunctions}
+detectProfessionFromJobTitle: ${typeof detectProfessionFromJobTitle}
+generateJobFunctionsLocal: ${typeof generateJobFunctionsLocal}`;
+            
+            document.getElementById('testResults').style.display = 'block';
+            document.getElementById('testResults').textContent = results;
+        }
+
+        function setJob(title, company) {
+            document.querySelector('input[name="jobTitle[]"]').value = title;
+            document.querySelector('input[name="company[]"]').value = company;
+            document.querySelector('textarea[name="jobDescription[]"]').value = '';
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', function() {
+            console.log('🚀 Job Functions Tester loaded');
+            checkFunctions();
+        });
+    </script>
+</body>
+</html>

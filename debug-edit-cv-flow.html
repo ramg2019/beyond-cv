@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug: Flujo de Edición de CV - Beyond CV</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .log-container {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+        .test-cv-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-pending { background: #6b7280; }
+        .status-success { background: #10b981; }
+        .status-error { background: #ef4444; }
+        .status-loading { background: #f59e0b; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://kit.fontawesome.com/your-kit-id.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #1f2937; margin-bottom: 10px;">🐛 Debug: Flujo de Edición de CV</h1>
+        <p style="text-align: center; color: #6b7280; margin-bottom: 30px;">
+            Herramienta para reproducir y debuggear el error: "Error al generar la versión en inglés"
+        </p>
+
+        <div class="section">
+            <h3>📋 Configuración de Test</h3>
+            <p>Esta herramienta simula el flujo exacto que reportó el usuario:</p>
+            <ol>
+                <li>Abrir CV desde dashboard y editar</li>
+                <li>Llegar al paso 6 (visualizar CV)</li>
+                <li>Hacer clic en el botón "English"</li>
+                <li>Observar el error reportado</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h3>🎭 Datos de CV de Test</h3>
+            <p>Simularemos un CV editado con datos reales:</p>
+            
+            <div class="test-cv-data">
+                <div>
+                    <div class="form-group">
+                        <label>Nombre Completo:</label>
+                        <input type="text" id="testFullName" value="Juan Carlos Rodríguez">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="testEmail" value="juan.rodriguez@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" id="testPhone" value="+57 300 123 4567">
+                    </div>
+                    <div class="form-group">
+                        <label>Profesión:</label>
+                        <input type="text" id="testJobTitle" value="Ingeniero de Software Senior">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Resumen Profesional:</label>
+                        <textarea id="testSummary" rows="4">Ingeniero de Software con 8 años de experiencia en desarrollo de aplicaciones web full-stack. Especializado en React, Node.js y arquitecturas en la nube. He liderado equipos de desarrollo y implementado soluciones escalables para empresas tecnológicas.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Última Empresa:</label>
+                        <input type="text" id="testCompany" value="TechSolutions S.A.S">
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción del Trabajo:</label>
+                        <textarea id="testJobDescription" rows="3">Desarrollé y mantuve aplicaciones web utilizando React y Node.js. Lideré un equipo de 5 desarrolladores y implementé metodologías ágiles que mejoraron la productividad del equipo en 40%.</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🧪 Estado de las Pruebas</h3>
+            <div id="testStatus">
+                <p><span class="status-indicator status-pending"></span> <strong>Paso 1:</strong> Simular datos de CV cargados desde dashboard</p>
+                <p><span class="status-indicator status-pending"></span> <strong>Paso 2:</strong> Verificar conexión a APIs (OpenAI)</p>
+                <p><span class="status-indicator status-pending"></span> <strong>Paso 3:</strong> Simular función collectAllCVData()</p>
+                <p><span class="status-indicator status-pending"></span> <strong>Paso 4:</strong> Intentar traducción al inglés</p>
+                <p><span class="status-indicator status-pending"></span> <strong>Paso 5:</strong> Identificar punto de falla</p>
+            </div>
+            
+            <button class="btn" id="startDebugBtn" onclick="startDebugFlow()">
+                🚀 Iniciar Debug del Flujo
+            </button>
+            
+            <button class="btn" onclick="testAPIConnection()">
+                🔌 Probar Solo Conexión API
+            </button>
+            
+            <button class="btn" onclick="testDataCollection()">
+                📊 Probar Solo Recolección de Datos
+            </button>
+        </div>
+
+        <div class="section">
+            <h3>📊 Logs en Tiempo Real</h3>
+            <div id="debugLogs" class="log-container">
+                <div class="log-entry info">💡 Haz clic en "Iniciar Debug del Flujo" para comenzar...</div>
+            </div>
+            
+            <button class="btn" onclick="clearLogs()" style="background: #6b7280;">
+                🗑️ Limpiar Logs
+            </button>
+        </div>
+
+        <div class="section" style="display: none;" id="resultsSection">
+            <h3>📋 Resultados del Debug</h3>
+            <div id="debugResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const OPENAI_API_KEY = 'REPLACE_WITH_ACTUAL_KEY_IN_PRODUCTION';
+        const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+        
+        let debugStep = 0;
+        let simulatedCVData = null;
+        
+        function log(message, type = 'info') {
+            const logs = document.getElementById('debugLogs');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `[${timestamp}] ${message}`;
+            logs.appendChild(entry);
+            logs.scrollTop = logs.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function updateTestStatus(step, status) {
+            const statusElement = document.querySelectorAll('#testStatus p')[step - 1];
+            if (statusElement) {
+                const indicator = statusElement.querySelector('.status-indicator');
+                indicator.className = `status-indicator status-${status}`;
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('debugLogs').innerHTML = '<div class="log-entry info">💡 Logs limpiados...</div>';
+        }
+        
+        async function startDebugFlow() {
+            const btn = document.getElementById('startDebugBtn');
+            btn.disabled = true;
+            btn.innerHTML = '🔄 Ejecutando Debug...';
+            
+            log('🚀 INICIANDO DEBUG DEL FLUJO DE EDICIÓN DE CV', 'info');
+            log('═══════════════════════════════════════════════', 'info');
+            
+            try {
+                // Paso 1: Simular datos cargados
+                await simulateStep1();
+                await delay(1000);
+                
+                // Paso 2: Verificar APIs
+                await simulateStep2();
+                await delay(1000);
+                
+                // Paso 3: Simular recolección de datos
+                await simulateStep3();
+                await delay(1000);
+                
+                // Paso 4: Intentar traducción
+                await simulateStep4();
+                await delay(1000);
+                
+                // Paso 5: Análisis final
+                await simulateStep5();
+                
+            } catch (error) {
+                log(`❌ ERROR CRÍTICO EN DEBUG: ${error.message}`, 'error');
+                log(`Stack trace: ${error.stack}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 Iniciar Debug del Flujo';
+            }
+        }
+        
+        async function simulateStep1() {
+            log('📋 PASO 1: Simulando CV cargado desde dashboard...', 'info');
+            updateTestStatus(1, 'loading');
+            
+            // Simular datos que se cargarían desde la base de datos
+            simulatedCVData = {
+                personalInfo: {
+                    firstName: document.getElementById('testFullName').value.split(' ')[0],
+                    lastName: document.getElementById('testFullName').value.split(' ').slice(1).join(' '),
+                    email: document.getElementById('testEmail').value,
+                    phone: document.getElementById('testPhone').value,
+                    address: 'Bogotá, Colombia',
+                    linkedin: '',
+                    website: '',
+                    professionalSummary: document.getElementById('testSummary').value
+                },
+                experience: [{
+                    jobTitle: document.getElementById('testJobTitle').value,
+                    company: document.getElementById('testCompany').value,
+                    startDate: '2020-01',
+                    endDate: '2024-12',
+                    currentJob: true,
+                    location: 'Bogotá, Colombia',
+                    description: document.getElementById('testJobDescription').value
+                }],
+                education: [{
+                    degree: 'Ingeniería de Sistemas',
+                    institution: 'Universidad Nacional de Colombia',
+                    startDate: '2010-01',
+                    endDate: '2015-12',
+                    location: 'Bogotá, Colombia'
+                }],
+                skills: ['JavaScript', 'React', 'Node.js', 'Python', 'SQL'],
+                softSkills: ['Liderazgo', 'Trabajo en equipo', 'Comunicación efectiva'],
+                languages: [{
+                    language: 'Español',
+                    level: 'Nativo'
+                }, {
+                    language: 'Inglés',
+                    level: 'Intermedio'
+                }],
+                certifications: [],
+                projects: []
+            };
+            
+            log(`✅ Datos simulados creados correctamente`, 'success');
+            log(`   - Información personal: ${simulatedCVData.personalInfo.firstName} ${simulatedCVData.personalInfo.lastName}`, 'info');
+            log(`   - Experiencias: ${simulatedCVData.experience.length}`, 'info');
+            log(`   - Habilidades: ${simulatedCVData.skills.length}`, 'info');
+            log(`   - Resumen profesional: ${simulatedCVData.personalInfo.professionalSummary.length} caracteres`, 'info');
+            
+            updateTestStatus(1, 'success');
+        }
+        
+        async function simulateStep2() {
+            log('🔌 PASO 2: Verificando conexión a OpenAI API...', 'info');
+            updateTestStatus(2, 'loading');
+            
+            try {
+                const response = await fetch(OPENAI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o-mini",
+                        messages: [
+                            {
+                                role: "user",
+                                content: "Test connection - respond with 'OK'"
+                            }
+                        ],
+                        max_tokens: 5
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ OpenAI API conectada correctamente`, 'success');
+                    log(`   - Respuesta: ${data.choices[0].message.content}`, 'info');
+                    updateTestStatus(2, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+            } catch (error) {
+                log(`❌ Error en conexión API: ${error.message}`, 'error');
+                updateTestStatus(2, 'error');
+                throw error;
+            }
+        }
+        
+        async function simulateStep3() {
+            log('📊 PASO 3: Simulando función collectAllCVData()...', 'info');
+            updateTestStatus(3, 'loading');
+            
+            // Simular la función exacta de collectAllCVData() pero con nuestros datos de test
+            try {
+                if (!simulatedCVData) {
+                    throw new Error('No hay datos de CV simulados');
+                }
+                
+                // Validaciones que hace la función real
+                if (!simulatedCVData.personalInfo) {
+                    throw new Error('Información personal no encontrada');
+                }
+                
+                if (!simulatedCVData.personalInfo.firstName) {
+                    throw new Error('Nombre no encontrado');
+                }
+                
+                if (!simulatedCVData.personalInfo.professionalSummary) {
+                    throw new Error('Resumen profesional no encontrado');
+                }
+                
+                log(`✅ Función collectAllCVData() simulada exitosamente`, 'success');
+                log(`   - Datos personales: OK`, 'info');
+                log(`   - Experiencia laboral: ${simulatedCVData.experience.length} entradas`, 'info');
+                log(`   - Educación: ${simulatedCVData.education.length} entradas`, 'info');
+                log(`   - Habilidades: ${simulatedCVData.skills.length} items`, 'info');
+                
+                updateTestStatus(3, 'success');
+                
+            } catch (error) {
+                log(`❌ Error en collectAllCVData(): ${error.message}`, 'error');
+                updateTestStatus(3, 'error');
+                throw error;
+            }
+        }
+        
+        async function simulateStep4() {
+            log('🌍 PASO 4: Intentando traducción al inglés...', 'info');
+            updateTestStatus(4, 'loading');
+            
+            try {
+                // Simular la función translateCVToEnglish()
+                log('🔄 Iniciando proceso de traducción...', 'info');
+                
+                // Traducir resumen profesional
+                log('📝 Traduciendo resumen profesional...', 'info');
+                const translatedSummary = await translateText(
+                    simulatedCVData.personalInfo.professionalSummary, 
+                    'professional summary'
+                );
+                
+                log(`✅ Resumen traducido: "${translatedSummary.substring(0, 50)}..."`, 'success');
+                
+                // Traducir experiencia laboral
+                log('💼 Traduciendo experiencia laboral...', 'info');
+                const translatedJob = await translateText(
+                    simulatedCVData.experience[0].description,
+                    'job description'
+                );
+                
+                log(`✅ Trabajo traducido: "${translatedJob.substring(0, 50)}..."`, 'success');
+                
+                log(`✅ TRADUCCIÓN COMPLETADA EXITOSAMENTE`, 'success');
+                updateTestStatus(4, 'success');
+                
+                // Mostrar resultados
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('debugResults').innerHTML = `
+                    <h4 style="color: #059669;">🎉 Traducción Exitosa</h4>
+                    <p><strong>Resumen Original:</strong><br>${simulatedCVData.personalInfo.professionalSummary}</p>
+                    <p><strong>Resumen Traducido:</strong><br>${translatedSummary}</p>
+                    <hr>
+                    <p><strong>Descripción Original:</strong><br>${simulatedCVData.experience[0].description}</p>
+                    <p><strong>Descripción Traducida:</strong><br>${translatedJob}</p>
+                `;
+                
+            } catch (error) {
+                log(`❌ ERROR EN TRADUCCIÓN: ${error.message}`, 'error');
+                log(`   - Stack: ${error.stack}`, 'error');
+                updateTestStatus(4, 'error');
+                
+                // Mostrar análisis del error
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('debugResults').innerHTML = `
+                    <h4 style="color: #dc2626;">❌ Error Encontrado</h4>
+                    <p><strong>Mensaje de Error:</strong> ${error.message}</p>
+                    <p><strong>Punto de Falla:</strong> Durante la traducción del contenido</p>
+                    <p><strong>Causa Probable:</strong> ${analyzePossibleCause(error)}</p>
+                `;
+                
+                throw error;
+            }
+        }
+        
+        async function simulateStep5() {
+            log('🔍 PASO 5: Análisis final del flujo...', 'info');
+            updateTestStatus(5, 'loading');
+            
+            log('📊 RESUMEN DEL DEBUG:', 'info');
+            log('═══════════════════════', 'info');
+            log('✅ Datos de CV: OK', 'success');
+            log('✅ Conexión API: OK', 'success');
+            log('✅ Recolección de datos: OK', 'success');
+            log('✅ Traducción: OK', 'success');
+            log('', 'info');
+            log('🤔 CONCLUSIÓN: El flujo funciona correctamente en entorno de test', 'warning');
+            log('💡 POSIBLES CAUSAS DEL ERROR EN PRODUCCIÓN:', 'info');
+            log('   1. Problemas de red/conectividad al usar la app real', 'warning');
+            log('   2. Datos corruptos o faltantes en el CV editado', 'warning');
+            log('   3. Conflictos con otros scripts en create-cv.html', 'warning');
+            log('   4. Problema con el estado del DOM al editar CV existente', 'warning');
+            
+            updateTestStatus(5, 'success');
+        }
+        
+        function analyzePossibleCause(error) {
+            if (error.message.includes('API')) {
+                return 'Problema de conectividad con OpenAI API o límites de uso alcanzados';
+            } else if (error.message.includes('datos')) {
+                return 'Los datos del CV no se están recolectando correctamente desde el formulario';
+            } else if (error.message.includes('fetch')) {
+                return 'Problema de red o CORS al hacer la petición a la API';
+            } else {
+                return 'Error desconocido en el proceso de traducción';
+            }
+        }
+        
+        async function translateText(text, context) {
+            if (!text || text.trim() === '') return text;
+            
+            const prompt = `Translate the following ${context} from Spanish to English. Maintain professional tone and accuracy. Only return the translation, no explanations:
+
+Text to translate: "${text}"`;
+
+            const response = await fetch(OPENAI_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OPENAI_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "gpt-4o-mini",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a professional translator specializing in resume/CV translations from Spanish to English. Provide accurate, professional translations that maintain the original meaning while using appropriate English terminology for job titles, skills, and professional contexts."
+                        },
+                        {
+                            role: "user",
+                            content: prompt
+                        }
+                    ],
+                    max_tokens: 200,
+                    temperature: 0.3
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return data.choices[0].message.content.trim();
+            } else {
+                throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+            }
+        }
+        
+        async function testAPIConnection() {
+            try {
+                await simulateStep2();
+                log('🎉 Test de conexión API completado', 'success');
+            } catch (error) {
+                log(`❌ Test de conexión API falló: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testDataCollection() {
+            try {
+                await simulateStep1();
+                await simulateStep3();
+                log('🎉 Test de recolección de datos completado', 'success');
+            } catch (error) {
+                log(`❌ Test de recolección de datos falló: ${error.message}`, 'error');
+            }
+        }
+        
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Auto-run basic checks on load
+        window.addEventListener('load', function() {
+            log('🔧 Herramienta de debug cargada', 'info');
+            log('💡 Lista para debuggear el error de traducción al inglés', 'info');
+        });
+    </script>
+</body>
+</html>

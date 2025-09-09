@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Debug - Beyond CV</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #f5f5f5; 
+        }
+        .debug-panel { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 10px 0; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-button { 
+            background: #4CAF50; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 5px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .debug-button:hover { 
+            background: #45a049; 
+        }
+        .debug-output { 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6; 
+            border-radius: 5px; 
+            padding: 15px; 
+            margin: 10px 0; 
+            font-family: monospace; 
+            white-space: pre-wrap; 
+            max-height: 300px; 
+            overflow-y: auto;
+        }
+        .step-info { 
+            background: #e3f2fd; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin: 5px 0; 
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug Panel - Beyond CV</h1>
+    
+    <div class="debug-panel">
+        <h2>Pruebas Rápidas</h2>
+        <button class="debug-button" onclick="testCurrentPage()">🔍 Verificar Página Actual</button>
+        <button class="debug-button" onclick="testConsole()">💬 Test Consola</button>
+        <button class="debug-button" onclick="goToApp()">🚀 Ir a la App</button>
+        <div id="output" class="debug-output">Haz click en un botón para ver los resultados...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h2>Instrucciones para Debug</h2>
+        <div class="step-info">
+            <strong>Paso 1:</strong> Haz click en "Verificar Página Actual" para ver si estás en la página correcta
+        </div>
+        <div class="step-info">
+            <strong>Paso 2:</strong> Haz click en "Test Consola" para verificar que JavaScript funciona
+        </div>
+        <div class="step-info">
+            <strong>Paso 3:</strong> Haz click en "Ir a la App" para navegar al creador de CV
+        </div>
+        <div class="step-info">
+            <strong>Paso 4:</strong> Una vez en la app, abre la consola (F12) y verás mensajes como:
+            <br>• "🚀 CV Creator initializing..."
+            <br>• "🔘 Setting up navigation buttons..."
+            <br>• "✅ Next button found, adding event listener"
+        </div>
+    </div>
+
+    <script>
+        function testCurrentPage() {
+            const output = document.getElementById('output');
+            const info = {
+                url: window.location.href,
+                host: window.location.host,
+                pathname: window.location.pathname,
+                userAgent: navigator.userAgent.substring(0, 50) + '...',
+                timestamp: new Date().toLocaleString()
+            };
+            
+            output.textContent = '📍 Información de la Página:\n' + 
+                JSON.stringify(info, null, 2);
+        }
+
+        function testConsole() {
+            const output = document.getElementById('output');
+            console.log('🧪 Test desde debug panel');
+            console.log('✅ JavaScript está funcionando correctamente');
+            
+            output.textContent = '✅ Consola funcionando!\n\n' +
+                'Revisa la consola del navegador (F12 → Console) para ver:\n' +
+                '• "🧪 Test desde debug panel"\n' +
+                '• "✅ JavaScript está funcionando correctamente"\n\n' +
+                'Si ves esos mensajes, JavaScript funciona bien.';
+        }
+
+        function goToApp() {
+            const output = document.getElementById('output');
+            output.textContent = '🚀 Redirigiendo a create-cv.html...\n\n' +
+                'Si no funciona automáticamente, copia este enlace:\n' +
+                'http://localhost:8000/create-cv.html';
+            
+            setTimeout(() => {
+                window.location.href = 'create-cv.html';
+            }, 2000);
+        }
+
+        // Auto-ejecutar test inicial
+        window.addEventListener('load', function() {
+            console.log('🔧 Debug panel loaded');
+            testCurrentPage();
+        });
+    </script>
+</body>
+</html>

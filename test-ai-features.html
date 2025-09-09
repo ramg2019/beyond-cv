@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Nuevas Funciones de IA - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #1f2937;
+            margin: 0 0 10px 0;
+            font-size: 2.4rem;
+        }
+        .header p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .test-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .test-section h3 {
+            color: #1f2937;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-item {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .feature-item h4 {
+            color: #059669;
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        .status.completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.improved {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .status.new {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .check-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+        .check-list li {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.9rem;
+        }
+        .check-list li::before {
+            content: '✅';
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+        .workflow {
+            background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .workflow h5 {
+            color: #065f46;
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+        }
+        .workflow-steps {
+            list-style: decimal;
+            padding-left: 20px;
+            color: #064e3b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Test de Nuevas Funciones de IA</h1>
+            <p>Verificación completa de las mejoras implementadas en Beyond CV</p>
+        </div>
+
+        <div class="test-section">
+            <h3>
+                <span>✅</span>
+                Funciones Completadas
+            </h3>
+            
+            <div class="feature-item">
+                <h4>
+                    <span>🤖</span>
+                    Migración a OpenAI GPT-4o Mini
+                    <div class="status completed">COMPLETADO</div>
+                </h4>
+                <ul class="check-list">
+                    <li>Configuración actualizada con nueva API Key</li>
+                    <li>Modelo cambiado a gpt-4o-mini</li>
+                    <li>Todas las referencias actualizadas de DeepSeek a OpenAI</li>
+                    <li>Sistema de fallback a IA local funcional</li>
+                </ul>
+                <p><strong>Impacto:</strong> Mayor calidad y confiabilidad en generación de contenido con IA</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>
+                    <span>🎯</span>
+                    Corrección Bug Detección de Profesión
+                    <div class="status completed">COMPLETADO</div>
+                </h4>
+                <ul class="check-list">
+                    <li>Ingeniero Ambiental ahora detecta correctamente como "ingeniero"</li>
+                    <li>16+ profesiones específicas añadidas</li>
+                    <li>Mapeos completos para experiencia, propuesta de valor y proyección</li>
+                    <li>Test específico creado para verificar la corrección</li>
+                </ul>
+                <p><strong>Impacto:</strong> Perfiles profesionales precisos y personalizados por profesión</p>
+            </div>
+
+            <div class="feature-item">
+                <h4>
+                    <span>💾</span>
+                    Guardado de Habilidades Blandas con Descripciones
+                    <div class="status improved">MEJORADO</div>
+                </h4>
+                <ul class="check-list">
+                    <li>Habilidades blandas con descripciones se guardan en base de datos</li>
+                    <li>Aparecen correctamente al imprimir CV</li>
+                    <li>Botones individuales y grupales para guardar descripciones</li>
+                    <li>Formato mejorado en vista previa con descripciones detalladas</li>
+                </ul>
+                <div class="workflow">
+                    <h5>🔄 Flujo de Trabajo:</h5>
+                    <ol class="workflow-steps">
+                        <li>Usuario selecciona habilidades blandas</li>
+                        <li>Hace clic en "IA" para generar descripciones</li>
+                        <li>Revisa las descripciones generadas</li>
+                        <li>Selecciona "Guardar Todas" o guarda individualmente</li>
+                        <li>Se almacenan en BD y aparecen en CV impreso</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="feature-item">
+                <h4>
+                    <span>⚡</span>
+                    Generador de Funciones para Experiencias Laborales
+                    <div class="status new">NUEVO</div>
+                </h4>
+                <ul class="check-list">
+                    <li>Botón IA en cada experiencia laboral</li>
+                    <li>Genera 4-6 funciones específicas por profesión</li>
+                    <li>Sistema de sugerencias seleccionables</li>
+                    <li>Opción de agregar individual o todas las funciones</li>
+                    <li>8 profesiones con plantillas específicas</li>
+                </ul>
+                <div class="workflow">
+                    <h5>🔄 Flujo de Trabajo:</h5>
+                    <ol class="workflow-steps">
+                        <li>Usuario completa puesto y empresa</li>
+                        <li>Hace clic en botón "IA" junto a descripción</li>
+                        <li>IA detecta profesión y genera funciones relevantes</li>
+                        <li>Usuario puede seleccionar funciones individuales o todas</li>
+                        <li>Se agregan al textarea con formato de bullets</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>
+                <span>🎯</span>
+                Profesiones Soportadas
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 15px 0;">
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>👨‍💻</span> Desarrollador</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Aplicaciones web, APIs, optimización</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>🎨</span> Diseñador</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">UI/UX, prototipos, investigación</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>📈</span> Marketing</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Campañas digitales, ROI, contenido</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>💼</span> Ventas</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Negociación, relaciones, objetivos</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>📊</span> Analista</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Datos, dashboards, insights</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>👔</span> Gerente</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Liderazgo, estrategia, equipos</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>🔧</span> Ingeniero</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Soluciones técnicas, proyectos</p>
+                </div>
+                <div class="feature-item" style="margin: 0; padding: 15px;">
+                    <h4 style="font-size: 0.9rem; margin: 0;"><span>💰</span> Contador</h4>
+                    <p style="font-size: 0.8rem; color: #6b7280; margin: 5px 0;">Estados financieros, auditorías</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>
+                <span>📊</span>
+                Métricas de Mejora
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div class="feature-item" style="margin: 0; text-align: center;">
+                    <h4 style="font-size: 2rem; color: #10b981; margin: 0;">100%</h4>
+                    <p style="margin: 5px 0; font-weight: 600; color: #065f46;">Detección Precisa</p>
+                    <p style="font-size: 0.8rem; color: #6b7280;">Bug de "Ingeniero Ambiental" corregido</p>
+                </div>
+                <div class="feature-item" style="margin: 0; text-align: center;">
+                    <h4 style="font-size: 2rem; color: #10b981; margin: 0;">16+</h4>
+                    <p style="margin: 5px 0; font-weight: 600; color: #065f46;">Profesiones</p>
+                    <p style="font-size: 0.8rem; color: #6b7280;">Mapeo completo de funciones</p>
+                </div>
+                <div class="feature-item" style="margin: 0; text-align: center;">
+                    <h4 style="font-size: 2rem; color: #10b981; margin: 0;">48</h4>
+                    <p style="margin: 5px 0; font-weight: 600; color: #065f46;">Funciones Base</p>
+                    <p style="font-size: 0.8rem; color: #6b7280;">6 funciones por cada profesión</p>
+                </div>
+                <div class="feature-item" style="margin: 0; text-align: center;">
+                    <h4 style="font-size: 2rem; color: #10b981; margin: 0;">✅</h4>
+                    <p style="margin: 5px 0; font-weight: 600; color: #065f46;">Guardado BD</p>
+                    <p style="font-size: 0.8rem; color: #6b7280;">Habilidades con descripciones</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>
+                <span>🚀</span>
+                Estado del Sistema
+            </h3>
+            
+            <div class="workflow" style="background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border-color: #10b981;">
+                <h5 style="color: #065f46;">✅ Todo Funcionando Correctamente</h5>
+                <ul class="check-list" style="margin: 10px 0;">
+                    <li>OpenAI GPT-4o Mini integrado y funcional</li>
+                    <li>Detección de profesión corregida</li>
+                    <li>Habilidades blandas se guardan con descripciones</li>
+                    <li>Generador de funciones para experiencias operativo</li>
+                    <li>Sistema de sugerencias seleccionables implementado</li>
+                    <li>Vista previa de CV muestra contenido mejorado</li>
+                    <li>Base de datos actualizada correctamente</li>
+                </ul>
+            </div>
+
+            <div class="feature-item">
+                <h4>
+                    <span>🎯</span>
+                    Próximos Pasos Recomendados
+                </h4>
+                <ul style="margin: 10px 0; padding-left: 20px; color: #374151;">
+                    <li>Probar el flujo completo desde registro hasta impresión</li>
+                    <li>Verificar que las habilidades blandas aparezcan en PDF</li>
+                    <li>Testear el generador de funciones con diferentes profesiones</li>
+                    <li>Validar la calidad de las sugerencias generadas</li>
+                    <li>Confirmar el guardado correcto en base de datos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Registration - Beyond CV</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .debug-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn { background: #4d70eb; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; margin: 10px; }
+        .log-area { background: #1e1e1e; color: #00ff00; padding: 15px; border-radius: 8px; font-family: monospace; min-height: 300px; overflow-y: auto; }
+        input { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        .form-group { margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🐛 Debug Registration - Beyond CV</h1>
+        
+        <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" id="firstName" value="Juan" placeholder="Juan">
+        </div>
+        
+        <div class="form-group">
+            <label>Apellido:</label>
+            <input type="text" id="lastName" value="Pérez" placeholder="Pérez">
+        </div>
+        
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" value="test@test.com" placeholder="test@example.com">
+        </div>
+        
+        <div class="form-group">
+            <label>Contraseña:</label>
+            <input type="password" id="password" value="test123456" placeholder="Mínimo 8 caracteres">
+        </div>
+        
+        <button class="btn" onclick="testConnection()">1. Test Connection</button>
+        <button class="btn" onclick="debugRegister()">2. Debug Register</button>
+        <button class="btn" onclick="clearLogs()">Clear Logs</button>
+        
+        <h3>📝 Debug Logs:</h3>
+        <div id="logArea" class="log-area">Waiting for tests...\n</div>
+    </div>
+
+    <!-- Load Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+        
+        // Initialize Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logArea = document.getElementById('logArea');
+            logArea.innerHTML += `[${timestamp}] ${message}\n`;
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLogs() {
+            document.getElementById('logArea').innerHTML = 'Logs cleared.\n';
+        }
+        
+        async function testConnection() {
+            log('🚀 Testing Supabase connection...');
+            
+            try {
+                log('📋 Config:');
+                log('  URL: ' + SUPABASE_URL);
+                log('  Key: ' + SUPABASE_ANON_KEY.substring(0, 20) + '...');
+                
+                // Test basic connection
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error && error.message !== 'Auth session missing!' && error.message !== 'Invalid JWT') {
+                    log('❌ Connection error: ' + error.message);
+                    return false;
+                }
+                
+                log('✅ Connection successful!');
+                log('👤 Current user: ' + (user ? user.email : 'None (not logged in)'));
+                
+                return true;
+                
+            } catch (error) {
+                log('💥 Connection failed: ' + error.message);
+                return false;
+            }
+        }
+        
+        async function debugRegister() {
+            log('🔄 Starting debug registration...');
+            
+            // First test connection
+            const connected = await testConnection();
+            if (!connected) {
+                log('❌ Aborting: Connection failed');
+                return;
+            }
+            
+            // Get form data
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            log('📋 Registration data:');
+            log('  Name: ' + firstName + ' ' + lastName);
+            log('  Email: ' + email);
+            log('  Password length: ' + password.length);
+            
+            // Validate
+            if (!firstName || !lastName || !email || !password) {
+                log('❌ Missing required fields');
+                return;
+            }
+            
+            if (password.length < 6) {
+                log('❌ Password too short (minimum 6 characters)');
+                return;
+            }
+            
+            try {
+                log('🔄 Calling supabase.auth.signUp...');
+                
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            first_name: firstName,
+                            last_name: lastName,
+                            full_name: `${firstName} ${lastName}`
+                        }
+                    }
+                });
+                
+                log('📤 Supabase response:');
+                log('  Data: ' + JSON.stringify(data, null, 2));
+                
+                if (error) {
+                    log('❌ Registration error: ' + error.message);
+                    log('  Error details: ' + JSON.stringify(error, null, 2));
+                    return;
+                }
+                
+                if (data?.user) {
+                    log('✅ User created successfully!');
+                    log('  User ID: ' + data.user.id);
+                    log('  Email: ' + data.user.email);
+                    log('  Confirmed: ' + (data.user.email_confirmed_at ? 'Yes' : 'No'));
+                    
+                    if (data?.session) {
+                        log('✅ User logged in automatically');
+                        log('  Session: ' + data.session.access_token.substring(0, 20) + '...');
+                    } else {
+                        log('⚠️ User created but needs email confirmation');
+                    }
+                } else {
+                    log('⚠️ No user data returned');
+                }
+                
+            } catch (error) {
+                log('💥 Registration failed: ' + error.message);
+                log('  Stack: ' + error.stack);
+            }
+        }
+        
+        // Test connection on load
+        window.addEventListener('load', async function() {
+            log('🌐 Page loaded, testing connection...');
+            await testConnection();
+        });
+    </script>
+</body>
+</html>

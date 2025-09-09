@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: Enhanced Error Handling - Beyond CV</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+        .success { color: #059669; font-weight: 600; }
+        .error { color: #dc2626; font-weight: 600; }
+        .warning { color: #d97706; font-weight: 600; }
+        .info { color: #2563eb; font-weight: 600; }
+        .code {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            border-left: 4px solid #10b981;
+            margin: 10px 0;
+        }
+        .steps {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .step-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .step-item:last-child {
+            border-bottom: none;
+        }
+        .step-number {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #1f2937; margin-bottom: 10px;">✅ Mejoras Implementadas</h1>
+        <p style="text-align: center; color: #6b7280; margin-bottom: 30px;">
+            Error handling mejorado para la generación de CV en inglés
+        </p>
+
+        <div class="section">
+            <h3>🎯 Problema Identificado y Resuelto</h3>
+            <p>Basado en el reporte del usuario: <span class="highlight">"Error al generar la versión en inglés. Inténtalo de nuevo."</span></p>
+            
+            <h4 class="error">❌ Problema Anterior:</h4>
+            <ul>
+                <li>Mensaje de error genérico sin información específica</li>
+                <li>No validaba si los elementos del DOM estaban disponibles</li>
+                <li>No distinguía entre diferentes tipos de errores</li>
+                <li>Difícil de debuggear para el usuario y desarrollador</li>
+            </ul>
+
+            <h4 class="success">✅ Solución Implementada:</h4>
+            <ul>
+                <li>Validación de elementos DOM antes de recopilar datos</li>
+                <li>Mensajes de error específicos y accionables</li>
+                <li>Logging detallado para debugging</li>
+                <li>Guías paso a paso para resolver errores</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h3>🔧 Mejoras Técnicas Implementadas</h3>
+            
+            <h4>1. Validación de DOM Mejorada</h4>
+            <div class="code">
+// Antes: Sin validación
+originalSpanishData = collectAllCVData();
+
+// Ahora: Con validación completa
+const requiredFields = ['firstName', 'lastName', 'email', 'professionalSummary'];
+const missingFields = [];
+for (const fieldId of requiredFields) {
+    if (!document.getElementById(fieldId)) {
+        missingFields.push(fieldId);
+    }
+}
+if (missingFields.length > 0) {
+    throw new Error(`Elementos del formulario no encontrados: ${missingFields.join(', ')}`);
+}
+            </div>
+
+            <h4>2. Mensajes de Error Específicos</h4>
+            <div class="code">
+// Antes: "Error al generar la versión en inglés. Inténtalo de nuevo."
+
+// Ahora: Mensajes específicos con soluciones
+if (error.message.includes('Elementos del formulario no encontrados')) {
+    errorMessage += '🔍 Problema: Los campos del formulario no están disponibles.\n';
+    errorMessage += '💡 Solución: Asegúrate de estar en el paso 6 (Previsualizar) y que el CV esté completamente cargado.';
+}
+            </div>
+
+            <h4>3. Logging Detallado para Debugging</h4>
+            <div class="code">
+console.log('📍 Current step:', currentStep);
+console.log('📄 Data structure:', {
+    hasPersonalInfo: !!originalSpanishData.personalInfo,
+    hasExperience: !!originalSpanishData.experience && originalSpanishData.experience.length > 0
+});
+console.error('Current DOM state:', {
+    activeStepExists: !!document.querySelector('.form-step.active'),
+    firstNameExists: !!document.getElementById('firstName'),
+    totalFormSteps: document.querySelectorAll('.form-step').length
+});
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>📋 Instrucciones de Prueba para el Usuario</h3>
+            
+            <div class="steps">
+                <div class="step-item">
+                    <span class="step-number">1</span>
+                    <strong>Abrir el Dashboard</strong> y seleccionar un CV existente para editar
+                </div>
+                <div class="step-item">
+                    <span class="step-number">2</span>
+                    <strong>Navegar hasta el paso 6</strong> (Previsualizar CV)
+                </div>
+                <div class="step-item">
+                    <span class="step-number">3</span>
+                    <strong>Presionar F12</strong> para abrir la consola del navegador
+                </div>
+                <div class="step-item">
+                    <span class="step-number">4</span>
+                    <strong>Hacer clic en el botón "English"</strong> para generar la versión en inglés
+                </div>
+                <div class="step-item">
+                    <span class="step-number">5</span>
+                    <strong>Observar el resultado:</strong>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li class="success">✅ <strong>Si funciona:</strong> Se generará la versión en inglés exitosamente</li>
+                        <li class="error">❌ <strong>Si hay error:</strong> Aparecerá un mensaje específico con la causa y solución</li>
+                    </ul>
+                </div>
+                <div class="step-item">
+                    <span class="step-number">6</span>
+                    <strong>Revisar la consola</strong> para logs detallados del proceso
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🎯 Tipos de Errores Ahora Detectados</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4 class="error">Errores de DOM:</h4>
+                    <ul>
+                        <li>Campos de formulario faltantes</li>
+                        <li>Paso activo no detectado</li>
+                        <li>Datos requeridos vacíos</li>
+                    </ul>
+                    
+                    <h4 class="warning">Errores de API:</h4>
+                    <ul>
+                        <li>Problema de conectividad</li>
+                        <li>Error de autenticación</li>
+                        <li>Límites de uso alcanzados</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="info">Errores de Datos:</h4>
+                    <ul>
+                        <li>Resumen profesional muy corto</li>
+                        <li>Información personal incompleta</li>
+                        <li>Estructura de datos inválida</li>
+                    </ul>
+                    
+                    <h4 class="error">Errores de Traducción:</h4>
+                    <ul>
+                        <li>Respuesta vacía de la API</li>
+                        <li>Formato de respuesta inválido</li>
+                        <li>Timeout de la petición</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>📞 Qué Hacer Si Aún Hay Problemas</h3>
+            
+            <p class="info">Si después de estas mejoras el error persiste:</p>
+            
+            <ol>
+                <li><strong>Copia los logs de la consola</strong> (F12 → Console → Clic derecho → Save as...)</li>
+                <li><strong>Toma una captura</strong> del mensaje de error específico</li>
+                <li><strong>Anota los pasos exactos</strong> que llevaron al error</li>
+                <li><strong>Verifica tu conexión a internet</strong> y prueba nuevamente</li>
+            </ol>
+            
+            <div class="code">
+// Para debugging adicional, ejecuta en la consola:
+console.log('DOM State:', {
+    currentStep: currentStep,
+    activeStep: document.querySelector('.form-step.active'),
+    firstNameField: document.getElementById('firstName'),
+    summaryField: document.getElementById('professionalSummary')
+});
+            </div>
+        </div>
+
+        <div class="section" style="text-align: center; background: #dbeafe; border-color: #93c5fd;">
+            <h3 class="info">🚀 Prueba las Mejoras</h3>
+            <p>Las mejoras están implementadas en <strong>create-cv.html</strong></p>
+            <button class="btn" onclick="window.open('create-cv.html', '_blank')">
+                📝 Abrir Creador de CV
+            </button>
+            <button class="btn" onclick="window.open('dashboard.html', '_blank')">
+                📊 Abrir Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        console.log('✅ Test page loaded - Enhanced error handling ready for testing');
+        console.log('📋 Next steps:');
+        console.log('   1. Open dashboard.html');
+        console.log('   2. Edit an existing CV');
+        console.log('   3. Go to step 6 (Preview)');
+        console.log('   4. Click "English" button');
+        console.log('   5. Observe improved error messages');
+    </script>
+</body>
+</html>

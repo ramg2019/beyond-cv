@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Traducción al Inglés - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .test-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .language-btn {
+            padding: 8px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .language-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 10px 0;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #1f2937; margin-bottom: 10px;">🌍 Test de Traducción al Inglés</h1>
+        <p style="text-align: center; color: #6b7280; margin-bottom: 30px;">Prueba la funcionalidad de generación de CV en inglés</p>
+
+        <div class="test-section">
+            <h3>📝 Datos de CV en Español</h3>
+            <p>Completa los datos en español que serán traducidos:</p>
+            
+            <div style="margin: 15px 0;">
+                <label style="font-weight: 600; display: block; margin-bottom: 5px;">Resumen Profesional:</label>
+                <textarea id="professionalSummary" placeholder="Ej: Ingeniero Ambiental especializado en reforestación con 10 años de experiencia implementando proyectos sustentables...">Ingeniero Ambiental especializado en reforestación con 10 años de experiencia implementando proyectos sustentables. Experto en GIS y análisis de impacto ambiental, he liderado iniciativas que redujeron emisiones en 30% utilizando tecnologías innovadoras.</textarea>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <label style="font-weight: 600; display: block; margin-bottom: 5px;">Puesto de Trabajo:</label>
+                <input type="text" id="jobTitle" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" value="Ingeniero Ambiental Senior" placeholder="Ej: Desarrollador Full-Stack">
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <label style="font-weight: 600; display: block; margin-bottom: 5px;">Descripción del Trabajo:</label>
+                <textarea id="jobDescription" placeholder="Ej: Desarrollé aplicaciones web escalables utilizando React y Node.js...">Lidero proyectos de reforestación en zonas urbanas y rurales. Implemento sistemas de monitoreo ambiental utilizando tecnología GIS. Coordino equipos multidisciplinarios para la ejecución de planes de conservación.</textarea>
+            </div>
+            
+            <button class="btn" onclick="testTranslation()">
+                🚀 Traducir al Inglés
+            </button>
+            
+            <div id="testResults" style="display: none;">
+                <div class="language-selector">
+                    <button id="btnSpanish" class="language-btn active" onclick="showSpanish()">🇪🇸 Español</button>
+                    <button id="btnEnglish" class="language-btn" onclick="showEnglish()">🇺🇸 English</button>
+                </div>
+                
+                <div id="spanishResults" class="result">
+                    <h4 style="color: #059669; margin-top: 0;">📄 Versión Original (Español)</h4>
+                    <div id="spanishContent"></div>
+                </div>
+                
+                <div id="englishResults" class="result" style="display: none;">
+                    <h4 style="color: #2563eb; margin-top: 0;">🌍 Versión Traducida (English)</h4>
+                    <div id="englishContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Estado de la API</h3>
+            <div id="apiStatus">
+                <p>OpenAI API Key: <span style="font-family: monospace; background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">REPLACE_WITH_ACTUAL_KEY...</span></p>
+                <p>Estado: <span id="connectionStatus" style="color: #6b7280;">No probado</span></p>
+            </div>
+            
+            <button class="btn" onclick="testAPIConnection()">
+                🔌 Probar Conexión API
+            </button>
+            
+            <div id="apiTestResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // OpenAI API Configuration
+        const OPENAI_API_KEY = 'REPLACE_WITH_ACTUAL_KEY_IN_PRODUCTION';
+        const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
+        
+        let translatedData = null;
+        let originalData = null;
+
+        async function testAPIConnection() {
+            const statusElement = document.getElementById('connectionStatus');
+            const resultElement = document.getElementById('apiTestResult');
+            
+            statusElement.textContent = 'Probando...';
+            statusElement.style.color = '#f59e0b';
+            
+            try {
+                const response = await fetch(OPENAI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o-mini",
+                        messages: [
+                            {
+                                role: "user",
+                                content: "Respond with 'API connection successful'"
+                            }
+                        ],
+                        max_tokens: 10
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusElement.textContent = 'Conectado ✅';
+                    statusElement.style.color = '#10b981';
+                    
+                    resultElement.innerHTML = `
+                        <div class="result">
+                            <strong>✅ Conexión exitosa</strong><br>
+                            Modelo: gpt-4o-mini<br>
+                            Respuesta: ${data.choices[0].message.content}
+                        </div>
+                    `;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+            } catch (error) {
+                statusElement.textContent = 'Error ❌';
+                statusElement.style.color = '#dc2626';
+                
+                resultElement.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Error de conexión</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function testTranslation() {
+            const professionalSummary = document.getElementById('professionalSummary').value;
+            const jobTitle = document.getElementById('jobTitle').value;
+            const jobDescription = document.getElementById('jobDescription').value;
+            
+            if (!professionalSummary && !jobTitle && !jobDescription) {
+                alert('Por favor, completa al menos un campo para probar la traducción.');
+                return;
+            }
+            
+            // Store original data
+            originalData = {
+                professionalSummary,
+                jobTitle,
+                jobDescription
+            };
+            
+            // Show loading
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '🔄 Traduciendo...';
+            
+            try {
+                // Translate each field
+                translatedData = {};
+                
+                if (professionalSummary) {
+                    translatedData.professionalSummary = await translateText(professionalSummary, 'professional summary');
+                }
+                
+                if (jobTitle) {
+                    translatedData.jobTitle = await translateText(jobTitle, 'job title');
+                }
+                
+                if (jobDescription) {
+                    translatedData.jobDescription = await translateText(jobDescription, 'job description');
+                }
+                
+                // Show results
+                showResults();
+                
+            } catch (error) {
+                console.error('Translation error:', error);
+                alert('Error durante la traducción: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 Traducir al Inglés';
+            }
+        }
+
+        async function translateText(text, context) {
+            if (!text || text.trim() === '') return text;
+            
+            const prompt = `Translate the following ${context} from Spanish to English. Maintain professional tone and accuracy. Only return the translation, no explanations:
+
+Text to translate: "${text}"`;
+
+            const response = await fetch(OPENAI_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OPENAI_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "gpt-4o-mini",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a professional translator specializing in resume/CV translations from Spanish to English. Provide accurate, professional translations that maintain the original meaning while using appropriate English terminology for job titles, skills, and professional contexts."
+                        },
+                        {
+                            role: "user",
+                            content: prompt
+                        }
+                    ],
+                    max_tokens: 200,
+                    temperature: 0.3
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return data.choices[0].message.content.trim();
+            } else {
+                throw new Error(`API Error: ${response.status}`);
+            }
+        }
+
+        function showResults() {
+            document.getElementById('testResults').style.display = 'block';
+            
+            // Show Spanish content
+            const spanishContent = document.getElementById('spanishContent');
+            spanishContent.innerHTML = `
+                ${originalData.professionalSummary ? `<p><strong>Resumen:</strong> ${originalData.professionalSummary}</p>` : ''}
+                ${originalData.jobTitle ? `<p><strong>Puesto:</strong> ${originalData.jobTitle}</p>` : ''}
+                ${originalData.jobDescription ? `<p><strong>Descripción:</strong> ${originalData.jobDescription}</p>` : ''}
+            `;
+            
+            // Show English content
+            const englishContent = document.getElementById('englishContent');
+            englishContent.innerHTML = `
+                ${translatedData.professionalSummary ? `<p><strong>Summary:</strong> ${translatedData.professionalSummary}</p>` : ''}
+                ${translatedData.jobTitle ? `<p><strong>Position:</strong> ${translatedData.jobTitle}</p>` : ''}
+                ${translatedData.jobDescription ? `<p><strong>Description:</strong> ${translatedData.jobDescription}</p>` : ''}
+            `;
+        }
+
+        function showSpanish() {
+            document.getElementById('btnSpanish').classList.add('active');
+            document.getElementById('btnEnglish').classList.remove('active');
+            document.getElementById('spanishResults').style.display = 'block';
+            document.getElementById('englishResults').style.display = 'none';
+        }
+
+        function showEnglish() {
+            document.getElementById('btnEnglish').classList.add('active');
+            document.getElementById('btnSpanish').classList.remove('active');
+            document.getElementById('englishResults').style.display = 'block';
+            document.getElementById('spanishResults').style.display = 'none';
+        }
+
+        // Auto-test API connection on load
+        window.addEventListener('load', function() {
+            setTimeout(testAPIConnection, 1000);
+        });
+    </script>
+</body>
+</html>

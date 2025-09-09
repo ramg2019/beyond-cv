@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Detección de Profesión - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .test-case {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #10b981;
+        }
+        .result {
+            background: #ecfdf5;
+            border: 1px solid #d1fae5;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Test de Detección de Profesión - Beyond CV</h1>
+        <p>Verificando la corrección del bug de detección de profesión</p>
+
+        <div class="test-case">
+            <h3>📋 Caso Específico del Usuario</h3>
+            <p><strong>Input:</strong> "Ingeniero Ambiental experto en reforestacion con 10 años de experiencia y MBA en Gestion de proyectos"</p>
+            <p><strong>Esperado:</strong> Debe detectar "ingeniero" (NO "analista")</p>
+            <button class="btn" onclick="testSpecificCase()">🧪 Probar Caso Específico</button>
+            <div id="specificResult" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-case">
+            <h3>📋 Casos de Prueba Adicionales</h3>
+            <button class="btn" onclick="testAllCases()">🔬 Ejecutar Todas las Pruebas</button>
+            <div id="allResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Copiar exactamente la función detectDetailedProfession corregida de create-cv.html
+        function detectDetailedProfession(text) {
+            const professions = {
+                'ingeniero': ['ingeniero', 'engineer', 'ing.', 'engineering', 'técnico especialista', 'ingeniera'],
+                'desarrollador': ['desarrollador', 'programador', 'developer', 'software', 'frontend', 'backend', 'fullstack'],
+                'diseñador': ['diseñador', 'designer', 'ux', 'ui', 'gráfico', 'visual', 'creativo'],
+                'marketing': ['marketing', 'publicidad', 'seo', 'sem', 'social media', 'digital marketing'],
+                'ventas': ['ventas', 'comercial', 'sales', 'vendedor', 'ejecutivo comercial'],
+                'analista': ['analista', 'analyst', 'datos', 'data', 'business intelligence', 'bi'],
+                'gerente': ['gerente', 'manager', 'director', 'coordinador', 'líder', 'jefe'],
+                'contador': ['contador', 'contable', 'finanzas', 'financiero', 'auditor'],
+                'consultor': ['consultor', 'consultant', 'asesor', 'advisor'],
+                'educador': ['profesor', 'docente', 'maestro', 'educador', 'instructor'],
+                'medico': ['médico', 'enfermero', 'doctor', 'enfermera', 'terapeuta'],
+                'abogado': ['abogado', 'jurídico', 'legal', 'derecho'],
+                'arquitecto': ['arquitecto', 'architect', 'urbanista', 'planos'],
+                'biologo': ['biólogo', 'biologist', 'ciencias biológicas', 'biotecnología'],
+                'quimico': ['químico', 'chemist', 'química', 'laboratorio'],
+                'psicologo': ['psicólogo', 'psychologist', 'psicología', 'terapia psicológica']
+            };
+            
+            // Check in order of specificity (most specific first)
+            for (const [profession, keywords] of Object.entries(professions)) {
+                if (keywords.some(keyword => text.includes(keyword))) {
+                    return profession;
+                }
+            }
+            
+            return 'profesional';
+        }
+
+        function extractProfessionData(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Extract years of experience
+            const experienceMatch = text.match(/(\d+)\s*(año|años|year|years)/i);
+            const years = experienceMatch ? parseInt(experienceMatch[1]) : 0;
+            
+            // Extract profession
+            const profession = detectDetailedProfession(lowerText);
+            
+            return {
+                profession,
+                years,
+                originalText: text
+            };
+        }
+
+        function testSpecificCase() {
+            const input = "Ingeniero Ambiental experto en reforestacion con 10 años de experiencia y MBA en Gestion de proyectos";
+            const result = extractProfessionData(input);
+            
+            const resultDiv = document.getElementById('specificResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <strong>🔍 Resultado del Test:</strong><br>
+                Input: "${input}"<br>
+                Profesión detectada: <strong style="color: ${result.profession === 'ingeniero' ? 'green' : 'red'}">${result.profession}</strong><br>
+                Años de experiencia: ${result.years}<br>
+                <strong>Estado:</strong> ${result.profession === 'ingeniero' ? '✅ CORRECTO - Bug solucionado!' : '❌ ERROR - Aún detecta incorrectamente'}
+            `;
+
+            console.log('Test específico:', result);
+        }
+
+        function testAllCases() {
+            const testCases = [
+                {
+                    input: "Ingeniero Ambiental experto en reforestacion con 10 años de experiencia y MBA en Gestion de proyectos",
+                    expected: "ingeniero"
+                },
+                {
+                    input: "Soy ingeniera civil con experiencia en construcción",
+                    expected: "ingeniero"
+                },
+                {
+                    input: "Desarrollador full-stack con 5 años de experiencia en React",
+                    expected: "desarrollador"
+                },
+                {
+                    input: "Analista de datos especializado en business intelligence",
+                    expected: "analista"
+                },
+                {
+                    input: "Diseñador UX/UI con portfolio en startups",
+                    expected: "diseñador"
+                },
+                {
+                    input: "Gerente de ventas con track record comprobado",
+                    expected: "gerente"  // Note: should detect "gerente" not "ventas" due to order
+                },
+                {
+                    input: "Contador público con especialización en auditoría",
+                    expected: "contador"
+                }
+            ];
+
+            let resultsHTML = '';
+            testCases.forEach((testCase, index) => {
+                const result = extractProfessionData(testCase.input);
+                const isCorrect = result.profession === testCase.expected;
+                
+                resultsHTML += `
+                    <div class="result" style="border-color: ${isCorrect ? '#d1fae5' : '#fecaca'}; background: ${isCorrect ? '#ecfdf5' : '#fef2f2'};">
+                        <strong>Test ${index + 1}:</strong><br>
+                        Input: "${testCase.input}"<br>
+                        Esperado: <strong>${testCase.expected}</strong><br>
+                        Detectado: <strong style="color: ${isCorrect ? 'green' : 'red'}">${result.profession}</strong><br>
+                        Status: ${isCorrect ? '✅ CORRECTO' : '❌ ERROR'}
+                    </div>
+                `;
+            });
+
+            document.getElementById('allResults').innerHTML = resultsHTML;
+        }
+
+        // Auto-ejecutar el test específico al cargar la página
+        window.addEventListener('load', function() {
+            console.log('🚀 Test de detección de profesión cargado');
+            setTimeout(testSpecificCase, 1000);
+        });
+    </script>
+</body>
+</html>

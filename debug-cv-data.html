@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug CV Data - Beyond CV</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: #f5f5f5; 
+        }
+        .panel { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 10px 0; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn { 
+            background: #4CAF50; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 5px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .btn:hover { background: #45a049; }
+        .output { 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6; 
+            border-radius: 5px; 
+            padding: 15px; 
+            margin: 10px 0; 
+            font-family: monospace; 
+            white-space: pre-wrap; 
+            max-height: 600px; 
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .success { color: #10B981; font-weight: bold; }
+        .error { color: #EF4444; font-weight: bold; }
+        .warning { color: #F59E0B; font-weight: bold; }
+        .cv-item {
+            border: 1px solid #ccc;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .cv-title { font-weight: bold; margin-bottom: 5px; }
+        .cv-actions { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug CV Data - Beyond CV</h1>
+    
+    <div class="panel">
+        <h2>Cargar CVs del Usuario</h2>
+        <button class="btn" onclick="loadUserCVs()">📄 Cargar Mis CVs</button>
+        <div id="cvs-list"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Datos Detallados del CV</h2>
+        <div id="cv-details" class="output">Selecciona un CV para ver sus datos detallados...</div>
+    </div>
+
+    <div class="panel">
+        <h2>Probar Función de Carga</h2>
+        <button class="btn" onclick="testLoadFunction()">🧪 Probar Carga de Datos</button>
+        <div id="load-test-output" class="output">Haz click para probar la función de carga...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentUser = null;
+        let userCVs = [];
+
+        async function log(message, type = 'info', outputId = 'cv-details') {
+            const output = document.getElementById(outputId);
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            output.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`${prefix} ${message}`);
+        }
+
+        async function checkAuth() {
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error || !user) {
+                    alert('No hay usuario autenticado. Redirigiendo a auth.html...');
+                    window.location.href = 'auth.html';
+                    return null;
+                }
+                
+                currentUser = user;
+                console.log('Usuario autenticado:', user.email);
+                return user;
+            } catch (error) {
+                console.error('Error verificando autenticación:', error);
+                return null;
+            }
+        }
+
+        async function loadUserCVs() {
+            const user = await checkAuth();
+            if (!user) return;
+
+            try {
+                log('🔍 Cargando CVs del usuario...', 'info', 'cvs-list');
+                
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('updated_at', { ascending: false });
+
+                if (error) throw error;
+
+                userCVs = data || [];
+                
+                const cvsList = document.getElementById('cvs-list');
+                cvsList.innerHTML = '';
+                
+                if (userCVs.length === 0) {
+                    cvsList.innerHTML = '<p>No se encontraron CVs.</p>';
+                    return;
+                }
+
+                log(`Encontrados ${userCVs.length} CVs`, 'success', 'cvs-list');
+
+                userCVs.forEach((cv, index) => {
+                    const cvDiv = document.createElement('div');
+                    cvDiv.className = 'cv-item';
+                    cvDiv.innerHTML = `
+                        <div class="cv-title">${cv.title}</div>
+                        <div>ID: ${cv.id}</div>
+                        <div>Creado: ${new Date(cv.created_at).toLocaleString()}</div>
+                        <div>Actualizado: ${new Date(cv.updated_at).toLocaleString()}</div>
+                        <div class="cv-actions">
+                            <button class="btn" onclick="showCVDetails(${index})">🔍 Ver Detalles</button>
+                            <button class="btn" onclick="simulateEdit(${index})">✏️ Simular Edición</button>
+                        </div>
+                    `;
+                    cvsList.appendChild(cvDiv);
+                });
+
+            } catch (error) {
+                log(`Error cargando CVs: ${error.message}`, 'error', 'cvs-list');
+            }
+        }
+
+        function showCVDetails(index) {
+            const cv = userCVs[index];
+            if (!cv) return;
+
+            const output = document.getElementById('cv-details');
+            output.textContent = '';
+            
+            log(`📋 Analizando CV: ${cv.title}`, 'info');
+            log(`ID: ${cv.id}`, 'info');
+            log('', 'info');
+            
+            log('🏗️ ESTRUCTURA COMPLETA DEL CV:', 'warning');
+            log(JSON.stringify(cv, null, 2), 'info');
+            log('', 'info');
+            
+            if (cv.content) {
+                log('📊 CONTENIDO DEL CV:', 'warning');
+                
+                // Analizar cada sección
+                const content = cv.content;
+                
+                if (content.personal) {
+                    log('👤 DATOS PERSONALES:', 'success');
+                    log(JSON.stringify(content.personal, null, 2), 'info');
+                } else {
+                    log('❌ No hay datos personales', 'error');
+                }
+                
+                if (content.experience && content.experience.length > 0) {
+                    log(`💼 EXPERIENCIA (${content.experience.length} elementos):`, 'success');
+                    content.experience.forEach((exp, i) => {
+                        log(`  Experiencia ${i + 1}:`, 'info');
+                        log(JSON.stringify(exp, null, 2), 'info');
+                    });
+                } else {
+                    log('❌ No hay datos de experiencia', 'error');
+                }
+                
+                if (content.education && content.education.length > 0) {
+                    log(`🎓 EDUCACIÓN (${content.education.length} elementos):`, 'success');
+                    content.education.forEach((edu, i) => {
+                        log(`  Educación ${i + 1}:`, 'info');
+                        log(JSON.stringify(edu, null, 2), 'info');
+                    });
+                } else {
+                    log('❌ No hay datos de educación', 'error');
+                }
+                
+                if (content.technicalSkills && content.technicalSkills.length > 0) {
+                    log(`🛠️ HABILIDADES TÉCNICAS (${content.technicalSkills.length} elementos):`, 'success');
+                    log(JSON.stringify(content.technicalSkills, null, 2), 'info');
+                } else {
+                    log('❌ No hay habilidades técnicas', 'error');
+                }
+                
+                if (content.softSkills && content.softSkills.length > 0) {
+                    log(`💭 HABILIDADES BLANDAS (${content.softSkills.length} elementos):`, 'success');
+                    log(JSON.stringify(content.softSkills, null, 2), 'info');
+                } else {
+                    log('❌ No hay habilidades blandas', 'error');
+                }
+                
+                if (content.languages && content.languages.length > 0) {
+                    log(`🌍 IDIOMAS (${content.languages.length} elementos):`, 'success');
+                    content.languages.forEach((lang, i) => {
+                        log(`  Idioma ${i + 1}:`, 'info');
+                        log(JSON.stringify(lang, null, 2), 'info');
+                    });
+                } else {
+                    log('❌ No hay datos de idiomas', 'error');
+                }
+                
+                if (content.certifications && content.certifications.length > 0) {
+                    log(`🏆 CERTIFICACIONES (${content.certifications.length} elementos):`, 'success');
+                    content.certifications.forEach((cert, i) => {
+                        log(`  Certificación ${i + 1}:`, 'info');
+                        log(JSON.stringify(cert, null, 2), 'info');
+                    });
+                } else {
+                    log('❌ No hay certificaciones', 'error');
+                }
+                
+            } else {
+                log('❌ El CV no tiene contenido (.content)', 'error');
+            }
+        }
+
+        function simulateEdit(index) {
+            const cv = userCVs[index];
+            if (!cv) return;
+
+            // Simular lo que hace el dashboard
+            localStorage.setItem('editingCVId', cv.id.toString());
+            localStorage.setItem('editingCVData', JSON.stringify(cv));
+            
+            log(`📝 Simulando edición de CV ID: ${cv.id}`, 'warning', 'load-test-output');
+            log('Datos guardados en localStorage:', 'info', 'load-test-output');
+            log(`editingCVId: ${localStorage.getItem('editingCVId')}`, 'info', 'load-test-output');
+            log('editingCVData:', 'info', 'load-test-output');
+            log(localStorage.getItem('editingCVData'), 'info', 'load-test-output');
+            
+            // Ofrecer ir a create-cv.html
+            if (confirm('¿Quieres ir a create-cv.html para probar la carga?')) {
+                window.location.href = `create-cv.html?edit=${cv.id}`;
+            }
+        }
+
+        function testLoadFunction() {
+            const output = document.getElementById('load-test-output');
+            output.textContent = '';
+            
+            log('🧪 Probando función de carga...', 'warning', 'load-test-output');
+            
+            // Verificar localStorage
+            const editingCVId = localStorage.getItem('editingCVId');
+            const editingCVData = localStorage.getItem('editingCVData');
+            
+            if (!editingCVId || !editingCVData) {
+                log('❌ No hay datos de edición en localStorage', 'error', 'load-test-output');
+                log('Primero selecciona un CV y haz click en "Simular Edición"', 'info', 'load-test-output');
+                return;
+            }
+            
+            log(`✅ editingCVId encontrado: ${editingCVId}`, 'success', 'load-test-output');
+            
+            try {
+                const cvData = JSON.parse(editingCVData);
+                log('✅ Datos del CV parseados correctamente', 'success', 'load-test-output');
+                log('Estructura de datos:', 'info', 'load-test-output');
+                log(JSON.stringify(cvData, null, 2), 'info', 'load-test-output');
+                
+                if (cvData.content) {
+                    log('✅ Propiedad .content existe', 'success', 'load-test-output');
+                    
+                    const content = cvData.content;
+                    log(`Personal: ${content.personal ? 'SÍ' : 'NO'}`, content.personal ? 'success' : 'error', 'load-test-output');
+                    log(`Experience: ${content.experience && content.experience.length > 0 ? content.experience.length + ' elementos' : 'NO'}`, content.experience && content.experience.length > 0 ? 'success' : 'error', 'load-test-output');
+                    log(`Education: ${content.education && content.education.length > 0 ? content.education.length + ' elementos' : 'NO'}`, content.education && content.education.length > 0 ? 'success' : 'error', 'load-test-output');
+                    log(`Technical Skills: ${content.technicalSkills && content.technicalSkills.length > 0 ? content.technicalSkills.length + ' elementos' : 'NO'}`, content.technicalSkills && content.technicalSkills.length > 0 ? 'success' : 'error', 'load-test-output');
+                    log(`Soft Skills: ${content.softSkills && content.softSkills.length > 0 ? content.softSkills.length + ' elementos' : 'NO'}`, content.softSkills && content.softSkills.length > 0 ? 'success' : 'error', 'load-test-output');
+                    log(`Languages: ${content.languages && content.languages.length > 0 ? content.languages.length + ' elementos' : 'NO'}`, content.languages && content.languages.length > 0 ? 'success' : 'error', 'load-test-output');
+                    log(`Certifications: ${content.certifications && content.certifications.length > 0 ? content.certifications.length + ' elementos' : 'NO'}`, content.certifications && content.certifications.length > 0 ? 'success' : 'error', 'load-test-output');
+                } else {
+                    log('❌ Propiedad .content NO existe', 'error', 'load-test-output');
+                }
+                
+            } catch (error) {
+                log(`❌ Error parseando datos: ${error.message}`, 'error', 'load-test-output');
+            }
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', function() {
+            console.log('🔧 CV Data Debugger loaded');
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

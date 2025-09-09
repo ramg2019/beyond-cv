@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Supabase Connection - Beyond CV</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4d70eb;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        button {
+            background: #4d70eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3d5bd1;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Diagnóstico de Supabase - Beyond CV</h1>
+        
+        <div class="test-section">
+            <h3>1. Verificación de Configuración</h3>
+            <div id="configResult"></div>
+            <button onclick="testConfig()">Verificar Configuración</button>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Conexión a Supabase</h3>
+            <div id="connectionResult"></div>
+            <button onclick="testConnection()">Probar Conexión</button>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Test de Registro</h3>
+            <input type="email" id="testEmail" placeholder="test@example.com" style="padding: 8px; margin: 5px; width: 200px;">
+            <input type="password" id="testPassword" placeholder="password123" style="padding: 8px; margin: 5px; width: 150px;">
+            <button onclick="testSignup()">Probar Registro</button>
+            <div id="signupResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Test de Login</h3>
+            <button onclick="testLogin()">Probar Login (usar email anterior)</button>
+            <div id="loginResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Verificar Base de Datos</h3>
+            <button onclick="testDatabase()">Verificar Tablas</button>
+            <div id="databaseResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>6. Logs de Depuración</h3>
+            <button onclick="clearLogs()">Limpiar Logs</button>
+            <pre id="debugLogs"></pre>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Configuración de Supabase
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+
+        let supabase;
+        let testEmail = '';
+
+        // Función para logging
+        function log(message, type = 'info') {
+            const now = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('debugLogs');
+            const colorMap = {
+                'info': 'blue',
+                'success': 'green', 
+                'error': 'red',
+                'warning': 'orange'
+            };
+            logElement.innerHTML += `<span style="color: ${colorMap[type]};">[${now}] ${message}</span>\n`;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        // Test 1: Verificar configuración
+        function testConfig() {
+            const result = document.getElementById('configResult');
+            
+            log('Iniciando verificación de configuración...');
+            
+            try {
+                // Verificar variables
+                if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                    throw new Error('URL o API Key faltantes');
+                }
+                
+                if (!SUPABASE_URL.includes('supabase.co')) {
+                    throw new Error('URL de Supabase inválida');
+                }
+                
+                if (SUPABASE_ANON_KEY.length < 100) {
+                    throw new Error('API Key parece inválida (muy corta)');
+                }
+                
+                // Inicializar cliente Supabase
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Configuración válida<br>
+                        URL: ${SUPABASE_URL}<br>
+                        API Key: ${SUPABASE_ANON_KEY.substring(0, 20)}...<br>
+                        Cliente inicializado correctamente
+                    </div>
+                `;
+                
+                log('Configuración verificada correctamente', 'success');
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error en configuración: ${error.message}
+                    </div>
+                `;
+                log(`Error en configuración: ${error.message}`, 'error');
+            }
+        }
+
+        // Test 2: Probar conexión
+        async function testConnection() {
+            const result = document.getElementById('connectionResult');
+            
+            if (!supabase) {
+                result.innerHTML = '<div class="warning">⚠️ Primero ejecuta la verificación de configuración</div>';
+                return;
+            }
+            
+            log('Probando conexión con Supabase...');
+            
+            try {
+                // Primero probar una consulta simple a la tabla pública
+                const { data, error } = await supabase
+                    .from('cv_templates')
+                    .select('count(*)', { count: 'exact', head: true });
+                
+                if (error) {
+                    if (error.message.includes('Auth session missing')) {
+                        throw new Error(`API Key inválida o permisos incorrectos. Verifica:\n1. Que la API Key sea la correcta (anon key)\n2. Que RLS esté configurado correctamente\n3. Que las tablas existan en Supabase\n\nError: ${error.message}`);
+                    }
+                    throw error;
+                }
+                
+                // Si llegamos aquí, la conexión básica funciona
+                // Ahora probar auth
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Conexión exitosa con Supabase<br>
+                        Base de datos: Accesible<br>
+                        Estado de usuario: ${user ? 'Autenticado' : 'No autenticado (normal)'}<br>
+                        API Key: Válida
+                    </div>
+                `;
+                
+                log('Conexión exitosa con Supabase', 'success');
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error de conexión: ${error.message}
+                    </div>
+                `;
+                log(`Error de conexión: ${error.message}`, 'error');
+                
+                // Sugerir soluciones
+                if (error.message.includes('Auth session missing')) {
+                    result.innerHTML += `
+                        <div class="warning">
+                            <strong>💡 Posibles soluciones:</strong><br>
+                            1. Verifica que ejecutaste el script SQL en Supabase<br>
+                            2. Comprueba que la API Key sea la "anon key" correcta<br>
+                            3. Asegúrate de que RLS esté habilitado en las tablas<br>
+                            4. Ve a Supabase Dashboard → Settings → API para obtener las keys correctas
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Test 3: Probar registro
+        async function testSignup() {
+            const result = document.getElementById('signupResult');
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            if (!supabase) {
+                result.innerHTML = '<div class="warning">⚠️ Primero ejecuta la verificación de configuración</div>';
+                return;
+            }
+            
+            if (!email || !password) {
+                result.innerHTML = '<div class="warning">⚠️ Ingresa email y contraseña para probar</div>';
+                return;
+            }
+            
+            testEmail = email; // Guardar para test de login
+            log(`Probando registro con email: ${email}`);
+            
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            first_name: 'Test',
+                            last_name: 'User',
+                            full_name: 'Test User'
+                        }
+                    }
+                });
+                
+                if (error) throw error;
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Registro exitoso<br>
+                        Usuario ID: ${data.user?.id}<br>
+                        Email: ${data.user?.email}<br>
+                        Estado: ${data.user?.email_confirmed_at ? 'Confirmado' : 'Pendiente confirmación'}
+                    </div>
+                `;
+                
+                log(`Registro exitoso para ${email}`, 'success');
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error en registro: ${error.message}
+                    </div>
+                `;
+                log(`Error en registro: ${error.message}`, 'error');
+            }
+        }
+
+        // Test 4: Probar login
+        async function testLogin() {
+            const result = document.getElementById('loginResult');
+            const email = testEmail || document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            if (!supabase) {
+                result.innerHTML = '<div class="warning">⚠️ Primero ejecuta la verificación de configuración</div>';
+                return;
+            }
+            
+            if (!email || !password) {
+                result.innerHTML = '<div class="warning">⚠️ Necesitas email y contraseña (usa los del test anterior)</div>';
+                return;
+            }
+            
+            log(`Probando login con email: ${email}`);
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+                
+                if (error) throw error;
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Login exitoso<br>
+                        Usuario: ${data.user?.email}<br>
+                        Session: ${data.session ? 'Activa' : 'Inactiva'}<br>
+                        Token: ${data.session?.access_token ? 'Válido' : 'Inválido'}
+                    </div>
+                `;
+                
+                log(`Login exitoso para ${email}`, 'success');
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error en login: ${error.message}
+                    </div>
+                `;
+                log(`Error en login: ${error.message}`, 'error');
+            }
+        }
+
+        // Test 5: Verificar base de datos
+        async function testDatabase() {
+            const result = document.getElementById('databaseResult');
+            
+            if (!supabase) {
+                result.innerHTML = '<div class="warning">⚠️ Primero ejecuta la verificación de configuración</div>';
+                return;
+            }
+            
+            log('Verificando tablas de base de datos...');
+            
+            try {
+                // Probar consulta a tabla de plantillas (pública)
+                const { data: templates, error: templatesError } = await supabase
+                    .from('cv_templates')
+                    .select('name, display_name')
+                    .limit(5);
+                
+                if (templatesError) throw templatesError;
+                
+                // Probar consulta a perfiles (requiere autenticación)
+                const { data: profile, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('id')
+                    .limit(1);
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Base de datos funcional<br>
+                        Plantillas encontradas: ${templates?.length || 0}<br>
+                        Tabla profiles: ${profileError ? 'Protegida (correcto)' : 'Accesible'}<br>
+                        RLS funcionando: ${profileError?.message?.includes('permission') ? 'Sí' : 'No verificado'}
+                    </div>
+                `;
+                
+                log('Base de datos verificada correctamente', 'success');
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error de base de datos: ${error.message}
+                    </div>
+                `;
+                log(`Error de base de datos: ${error.message}`, 'error');
+            }
+        }
+
+        // Limpiar logs
+        function clearLogs() {
+            document.getElementById('debugLogs').innerHTML = '';
+        }
+
+        // Ejecutar verificación automática al cargar
+        window.addEventListener('load', () => {
+            log('=== Diagnóstico de Beyond CV iniciado ===', 'info');
+            testConfig();
+        });
+    </script>
+</body>
+</html>

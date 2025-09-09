@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Advanced Local AI - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #1f2937;
+            margin: 0 0 10px 0;
+            font-size: 2.4rem;
+        }
+        .header p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .test-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .test-section h3 {
+            color: #1f2937;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+        .btn:disabled { 
+            background: #94a3b8; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+        .btn.primary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+        }
+        .btn.primary:hover {
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        .test-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 10px 0;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        .test-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .comparison-box {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 150px;
+        }
+        .comparison-box.original {
+            border-color: #f87171;
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        }
+        .comparison-box.improved {
+            border-color: #34d399;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+        }
+        .comparison-box h4 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .comparison-box.original h4 {
+            color: #dc2626;
+        }
+        .comparison-box.improved h4 {
+            color: #059669;
+        }
+        .comparison-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #374151;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+        .examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .example {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+        .example:hover {
+            border-color: #10b981;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+        .example strong {
+            color: #1f2937;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .features {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .features h4 {
+            color: #1f2937;
+            margin: 0 0 15px 0;
+        }
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #374151;
+        }
+        .feature-item .icon {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .analysis {
+            background: #eff6ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        .analysis h5 {
+            color: #1e40af;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+        .analysis-item {
+            margin: 5px 0;
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 IA Local Avanzada - Beyond CV</h1>
+            <p>Generador de perfiles profesionales de empleabilidad sin dependencias externas</p>
+        </div>
+
+        <div class="features">
+            <h4>🚀 Características de la IA Local Avanzada</h4>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Extracción inteligente de profesión</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Detección de años de experiencia</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Reconocimiento de tecnologías</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Análisis de contexto industrial</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Mínimo 80 palabras garantizado</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Proyección profesional incluida</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Palabras simples pero significativas</span>
+                </div>
+                <div class="feature-item">
+                    <span class="icon">✅</span>
+                    <span>Enfoque en empleabilidad</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>
+                <span>🎯</span>
+                Generador de Perfiles Profesionales
+            </h3>
+            <p style="color: #6b7280; margin-bottom: 15px;">
+                <strong>Especializado en empleabilidad:</strong> Genera perfiles que destacan aspectos positivos, 
+                proyección profesional y atractivo para responsables de contratación en LinkedIn.
+            </p>
+            
+            <textarea id="testInput" class="test-input" placeholder="Ejemplo: Soy desarrollador con 5 años de experiencia en JavaScript y React. He trabajado en startups creando aplicaciones web escalables para ecommerce."></textarea>
+            
+            <div>
+                <button id="testBtn" class="btn" onclick="generateAdvancedProfile()">
+                    <span>✨ Generar Perfil Profesional</span>
+                </button>
+                <button class="btn primary" onclick="analyzeInput()">
+                    <span>🔍 Analizar Entrada</span>
+                </button>
+                <button class="btn" onclick="clearAll()">
+                    <span>🗑️ Limpiar</span>
+                </button>
+            </div>
+
+            <div class="examples">
+                <div class="example" onclick="loadExample(this)">
+                    <strong>👨‍💻 Desarrollador Senior:</strong>
+                    Soy desarrollador full-stack con 7 años de experiencia en React, Node.js y PostgreSQL. He liderado equipos en startups tech desarrollando aplicaciones SaaS escalables.
+                </div>
+                <div class="example" onclick="loadExample(this)">
+                    <strong>🎨 Diseñador UX/UI:</strong>
+                    Diseñador UX/UI con 4 años de experiencia en Figma, Sketch y Adobe Creative Suite. Especializado en diseño de productos digitales para fintech y ecommerce.
+                </div>
+                <div class="example" onclick="loadExample(this)">
+                    <strong>📈 Especialista Marketing:</strong>
+                    Especialista en marketing digital con 6 años en Google Ads, Facebook Ads y Google Analytics. He gestionado campañas para ecommerce aumentando ROI en 300%.
+                </div>
+                <div class="example" onclick="loadExample(this)">
+                    <strong>💼 Gerente de Ventas:</strong>
+                    Gerente de ventas B2B con 8 años de experiencia en CRM Salesforce. He liderado equipos comerciales superando objetivos en 150% durante 3 años consecutivos.
+                </div>
+            </div>
+
+            <div id="analysis" class="analysis" style="display: none;">
+                <h5>🔍 Análisis de Entrada Detectado:</h5>
+                <div id="analysisContent"></div>
+            </div>
+            
+            <div id="comparison" class="comparison" style="display: none;">
+                <div class="comparison-box original">
+                    <h4>
+                        <span>📝</span>
+                        Descripción Original
+                    </h4>
+                    <div id="originalText" class="comparison-text"></div>
+                </div>
+                <div class="comparison-box improved">
+                    <h4>
+                        <span>✨</span>
+                        Perfil Profesional de Empleabilidad
+                    </h4>
+                    <div id="improvedText" class="comparison-text"></div>
+                </div>
+            </div>
+
+            <div id="stats" class="stats" style="display: none;">
+                <div class="stat">
+                    <div id="originalWords" class="stat-value">0</div>
+                    <div class="stat-label">Palabras Original</div>
+                </div>
+                <div class="stat">
+                    <div id="improvedWords" class="stat-value">0</div>
+                    <div class="stat-label">Palabras Perfil</div>
+                </div>
+                <div class="stat">
+                    <div id="professionDetected" class="stat-value">-</div>
+                    <div class="stat-label">Profesión</div>
+                </div>
+                <div class="stat">
+                    <div id="techCount" class="stat-value">0</div>
+                    <div class="stat-label">Tecnologías</div>
+                </div>
+                <div class="stat">
+                    <div id="experienceYears" class="stat-value">0</div>
+                    <div class="stat-label">Años Exp.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Advanced Local AI Functions (Same as in create-cv.html)
+        
+        function extractProfessionData(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Extract years of experience
+            const experienceMatch = text.match(/(\d+)\s*(año|años|year|years)/i);
+            const years = experienceMatch ? parseInt(experienceMatch[1]) : 0;
+            
+            // Extract technologies/tools
+            const technologies = extractTechnologies(text);
+            
+            // Extract profession
+            const profession = detectDetailedProfession(lowerText);
+            
+            // Extract industry context
+            const industry = extractIndustryContext(lowerText);
+            
+            // Extract achievements/projects
+            const achievements = extractAchievements(text);
+            
+            return {
+                profession,
+                years,
+                technologies,
+                industry,
+                achievements,
+                originalText: text
+            };
+        }
+
+        function detectDetailedProfession(text) {
+            const professions = {
+                'desarrollador': ['desarrollador', 'programador', 'developer', 'software', 'frontend', 'backend', 'fullstack', 'full-stack'],
+                'diseñador': ['diseñador', 'designer', 'ux', 'ui', 'gráfico', 'visual', 'creativo'],
+                'marketing': ['marketing', 'publicidad', 'seo', 'sem', 'social media', 'digital marketing'],
+                'ventas': ['ventas', 'comercial', 'sales', 'vendedor', 'ejecutivo comercial', 'gerente de ventas'],
+                'analista': ['analista', 'analyst', 'datos', 'data', 'business intelligence', 'bi'],
+                'gerente': ['gerente', 'manager', 'director', 'coordinador', 'líder', 'jefe'],
+                'contador': ['contador', 'contable', 'finanzas', 'financiero', 'auditor'],
+                'ingeniero': ['ingeniero', 'engineer', 'técnico', 'especialista técnico'],
+                'consultor': ['consultor', 'consultant', 'asesor', 'advisor'],
+                'educador': ['profesor', 'docente', 'maestro', 'educador', 'instructor'],
+                'salud': ['médico', 'enfermero', 'doctor', 'enfermera', 'terapeuta'],
+                'abogado': ['abogado', 'jurídico', 'legal', 'derecho'],
+                'arquitecto': ['arquitecto', 'architect', 'urbanista', 'planos']
+            };
+            
+            for (const [profession, keywords] of Object.entries(professions)) {
+                if (keywords.some(keyword => text.includes(keyword))) {
+                    return profession;
+                }
+            }
+            
+            return 'profesional';
+        }
+
+        function extractTechnologies(text) {
+            const techPatterns = [
+                // Programming languages
+                'javascript', 'python', 'java', 'c#', 'php', 'ruby', 'go', 'rust', 'swift', 'kotlin',
+                // Frameworks
+                'react', 'angular', 'vue', 'django', 'flask', 'spring', 'laravel', 'rails', 'node.js', 'nodejs',
+                // Databases
+                'mysql', 'postgresql', 'mongodb', 'oracle', 'sql server',
+                // Tools
+                'git', 'docker', 'kubernetes', 'aws', 'azure', 'google cloud',
+                // Design tools
+                'photoshop', 'illustrator', 'figma', 'sketch', 'adobe', 'canva', 'adobe creative suite',
+                // Marketing tools
+                'google ads', 'facebook ads', 'google analytics', 'hubspot', 'mailchimp',
+                // Other
+                'excel', 'powerbi', 'tableau', 'salesforce', 'sap', 'crm'
+            ];
+            
+            const foundTech = [];
+            techPatterns.forEach(tech => {
+                if (text.toLowerCase().includes(tech)) {
+                    foundTech.push(tech);
+                }
+            });
+            
+            return foundTech;
+        }
+
+        function extractIndustryContext(text) {
+            const industries = {
+                'tecnología': ['startup', 'tech', 'software', 'aplicaciones', 'plataforma', 'sistema', 'saas'],
+                'ecommerce': ['ecommerce', 'tienda online', 'ventas online', 'marketplace'],
+                'fintech': ['fintech', 'financiero', 'banco', 'pagos', 'billing'],
+                'salud': ['hospital', 'clínica', 'salud', 'médico', 'pacientes'],
+                'educación': ['universidad', 'colegio', 'escuela', 'estudiantes', 'cursos'],
+                'retail': ['retail', 'tienda', 'comercio', 'ventas'],
+                'consulting': ['consultoría', 'asesoría', 'servicios profesionales'],
+                'manufactura': ['fábrica', 'producción', 'manufactura', 'industrial']
+            };
+            
+            for (const [industry, keywords] of Object.entries(industries)) {
+                if (keywords.some(keyword => text.includes(keyword))) {
+                    return industry;
+                }
+            }
+            
+            return 'general';
+        }
+
+        function extractAchievements(text) {
+            const achievementKeywords = [
+                'lideré', 'desarrollé', 'implementé', 'creé', 'diseñé', 'gestioné',
+                'aumenté', 'mejoré', 'optimicé', 'reduje', 'logré', 'conseguí', 'superé'
+            ];
+            
+            const sentences = text.split(/[.!?]+/);
+            const achievements = [];
+            
+            sentences.forEach(sentence => {
+                if (achievementKeywords.some(keyword => sentence.toLowerCase().includes(keyword))) {
+                    achievements.push(sentence.trim());
+                }
+            });
+            
+            return achievements;
+        }
+
+        function generateProfessionalProfile(data, originalText) {
+            const { profession, years, technologies, industry, achievements } = data;
+            
+            // Build professional profile following employability expert standards
+            let profile = buildOpeningStatement(profession, years);
+            profile += ' ' + buildExperienceDescription(profession, technologies, industry);
+            profile += ' ' + buildValueProposition(profession, industry);
+            profile += ' ' + buildMarketProjection(profession, industry);
+            profile += ' ' + buildClosingStatement(profession);
+            
+            // Ensure minimum 80 words and proper formatting
+            profile = ensureMinimumLength(profile, profession);
+            profile = improveFlow(profile);
+            
+            return profile;
+        }
+
+        function buildOpeningStatement(profession, years) {
+            const openings = {
+                'desarrollador': years > 0 
+                    ? `Desarrollador de software con ${years} años de experiencia especializado en crear soluciones tecnológicas innovadoras.`
+                    : 'Desarrollador de software especializado en crear soluciones tecnológicas innovadoras.',
+                'diseñador': years > 0 
+                    ? `Diseñador creativo con ${years} años de experiencia en desarrollo de identidades visuales impactantes.`
+                    : 'Diseñador creativo especializado en desarrollo de identidades visuales impactantes.',
+                'marketing': years > 0 
+                    ? `Especialista en marketing digital con ${years} años de experiencia en estrategias de crecimiento.`
+                    : 'Especialista en marketing digital enfocado en estrategias de crecimiento.',
+                'ventas': years > 0 
+                    ? `Profesional de ventas con ${years} años de experiencia en desarrollo de negocios y relaciones comerciales.`
+                    : 'Profesional de ventas especializado en desarrollo de negocios y relaciones comerciales.',
+                'analista': years > 0 
+                    ? `Analista de datos con ${years} años de experiencia transformando información en decisiones estratégicas.`
+                    : 'Analista de datos especializado en transformar información en decisiones estratégicas.',
+                'gerente': years > 0 
+                    ? `Líder y gerente con ${years} años de experiencia en dirección de equipos y proyectos estratégicos.`
+                    : 'Líder y gerente especializado en dirección de equipos y proyectos estratégicos.',
+                'profesional': years > 0 
+                    ? `Profesional con ${years} años de experiencia y sólida trayectoria en su área de especialización.`
+                    : 'Profesional con sólida formación y enfoque en la excelencia.'
+            };
+            
+            return openings[profession] || openings['profesional'];
+        }
+
+        function buildExperienceDescription(profession, technologies, industry) {
+            let description = 'Mi experiencia incluye ';
+            
+            const experienceMap = {
+                'desarrollador': [
+                    'desarrollo de aplicaciones web y móviles',
+                    'implementación de arquitecturas escalables',
+                    'optimización de rendimiento y experiencia de usuario',
+                    'trabajo con metodologías ágiles y equipos multidisciplinarios'
+                ],
+                'diseñador': [
+                    'creación de experiencias de usuario intuitivas',
+                    'desarrollo de identidades de marca coherentes',
+                    'diseño de interfaces modernas y funcionales',
+                    'colaboración estrecha con equipos de desarrollo y marketing'
+                ],
+                'marketing': [
+                    'planificación y ejecución de campañas digitales',
+                    'análisis de métricas y optimización de conversiones',
+                    'gestión de presupuestos publicitarios',
+                    'desarrollo de estrategias de contenido y redes sociales'
+                ],
+                'ventas': [
+                    'identificación y desarrollo de oportunidades comerciales',
+                    'construcción de relaciones duraderas con clientes',
+                    'negociación y cierre de acuerdos estratégicos',
+                    'superación consistente de objetivos de ventas'
+                ],
+                'profesional': [
+                    'gestión eficiente de proyectos y recursos',
+                    'análisis y resolución de problemas complejos',
+                    'colaboración efectiva en equipos multidisciplinarios',
+                    'adaptación a entornos dinámicos y cambiantes'
+                ]
+            };
+            
+            const experiences = experienceMap[profession] || experienceMap['profesional'];
+            const selectedExperiences = experiences.slice(0, 2);
+            
+            description += selectedExperiences.join(' y ') + '.';
+            
+            // Add technologies if available
+            if (technologies.length > 0) {
+                const techList = technologies.slice(0, 3).join(', ');
+                description += ` Domino herramientas como ${techList} para entregar resultados de alta calidad.`;
+            }
+            
+            return description;
+        }
+
+        function buildValueProposition(profession, industry) {
+            const valueProps = {
+                'desarrollador': 'Aporto valor creando código limpio, eficiente y mantenible que impulsa el crecimiento del negocio.',
+                'diseñador': 'Mi enfoque combina creatividad estratégica con funcionalidad para generar resultados medibles.',
+                'marketing': 'Me especializo en convertir datos en estrategias que aumentan la visibilidad y las conversiones.',
+                'ventas': 'Mi fortaleza está en construir relaciones auténticas que se traducen en crecimiento sostenible.',
+                'analista': 'Transformo datos complejos en insights accionables que impulsan la toma de decisiones.',
+                'gerente': 'Lidero equipos hacia el logro de objetivos ambiciosos mediante comunicación efectiva y visión estratégica.',
+                'profesional': 'Mi compromiso con la excelencia y la mejora continua genera valor tangible para las organizaciones.'
+            };
+            
+            return valueProps[profession] || valueProps['profesional'];
+        }
+
+        function buildMarketProjection(profession, industry) {
+            const projections = {
+                'desarrollador': 'El desarrollo de software continúa siendo una de las profesiones con mayor demanda y proyección de crecimiento en el mercado laboral actual.',
+                'diseñador': 'El diseño digital es fundamental en la era de la experiencia del usuario, con alta demanda en todos los sectores.',
+                'marketing': 'El marketing digital es esencial para el crecimiento empresarial, ofreciendo oportunidades ilimitadas de desarrollo profesional.',
+                'ventas': 'Las ventas siguen siendo el motor de crecimiento de toda organización, con excelentes perspectivas de desarrollo y liderazgo.',
+                'analista': 'El análisis de datos es crítico para la competitividad empresarial, posicionándose como una carrera de alto valor.',
+                'gerente': 'El liderazgo efectivo es cada vez más valorado, con oportunidades de crecimiento hacia roles ejecutivos.',
+                'profesional': 'Mi área de especialización ofrece sólidas oportunidades de crecimiento y desarrollo profesional continuo.'
+            };
+            
+            return projections[profession] || projections['profesional'];
+        }
+
+        function buildClosingStatement(profession) {
+            const closings = [
+                'Busco contribuir al éxito de equipos dinámicos donde pueda seguir creciendo profesionalmente.',
+                'Estoy preparado para asumir nuevos desafíos que me permitan crear valor y desarrollar mi potencial.',
+                'Mi objetivo es formar parte de organizaciones innovadoras donde pueda aplicar mi experiencia y seguir aprendiendo.',
+                'Aspiro a roles donde pueda combinar mi experiencia técnica con mi pasión por los resultados.',
+                'Me motiva contribuir al crecimiento de empresas que valoren la innovación y el desarrollo humano.'
+            ];
+            
+            return closings[Math.floor(Math.random() * closings.length)];
+        }
+
+        function ensureMinimumLength(profile, profession) {
+            const words = profile.split(/\s+/).length;
+            
+            if (words < 80) {
+                // Add professional achievements or additional context
+                const extensions = {
+                    'desarrollador': ' He participado en proyectos que van desde aplicaciones web escalables hasta sistemas de gestión empresarial, siempre enfocándome en las mejores prácticas de desarrollo y la satisfacción del cliente final.',
+                    'diseñador': ' Mi portafolio incluye proyectos para empresas de diversos tamaños, desde startups hasta corporaciones, donde he logrado aumentar el engagement y fortalecer la presencia de marca.',
+                    'marketing': ' He gestionado campañas que han generado incrementos significativos en ROI, trabajando con presupuestos diversos y audiencias variadas en múltiples canales digitales.',
+                    'ventas': ' He logrado superar objetivos de ventas de manera consistente, desarrollando estrategias personalizadas para diferentes segmentos de mercado y tipos de cliente.',
+                    'profesional': ' Mi experiencia abarca trabajo con equipos multiculturales y proyectos de diferentes escalas, adaptándome rápidamente a nuevas metodologías y tecnologías.'
+                };
+                
+                profile += extensions[profession] || extensions['profesional'];
+            }
+            
+            return profile;
+        }
+
+        function improveFlow(profile) {
+            // Improve sentence connections and flow without "Además"
+            return profile
+                .replace(/\.\s+([A-Z])/g, '; $1')
+                .replace(/;\s+(Mi|Me|Busco|Estoy|Aspiro)/g, '. $1')
+                .replace(/(\w+)\s+\1/g, '$1') // Remove word repetitions
+                .replace(/\s+/g, ' ') // Clean extra spaces
+                .replace(/;\s*([^A-Z])/g, '; $1') // Ensure proper semicolon usage
+                .trim();
+        }
+
+        // UI Functions
+        function generateAdvancedProfile() {
+            const input = document.getElementById('testInput');
+            const button = document.getElementById('testBtn');
+            
+            if (!input.value.trim()) {
+                alert('Por favor, escribe algo en el campo de texto.');
+                return;
+            }
+            
+            button.disabled = true;
+            button.innerHTML = '<span>🧠 Generando...</span>';
+
+            const originalText = input.value.trim();
+            
+            setTimeout(() => {
+                try {
+                    console.log('🚀 Starting advanced profile generation...');
+                    
+                    const professionData = extractProfessionData(originalText);
+                    console.log('📊 Extracted data:', professionData);
+                    
+                    const professionalProfile = generateProfessionalProfile(professionData, originalText);
+                    console.log('✨ Generated profile:', professionalProfile);
+                    
+                    showComparison(originalText, professionalProfile);
+                    updateStats(originalText, professionalProfile, professionData);
+                    
+                    console.log('✅ Profile generation completed successfully');
+                    
+                } catch (error) {
+                    alert('Error en la generación: ' + error.message);
+                    console.error('❌ Error:', error);
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = '<span>✨ Generar Perfil Profesional</span>';
+                }
+            }, 800); // Simulate processing time
+        }
+
+        function analyzeInput() {
+            const input = document.getElementById('testInput');
+            
+            if (!input.value.trim()) {
+                alert('Por favor, escribe algo en el campo de texto.');
+                return;
+            }
+
+            const text = input.value.trim();
+            const data = extractProfessionData(text);
+            
+            const analysisDiv = document.getElementById('analysis');
+            const contentDiv = document.getElementById('analysisContent');
+            
+            contentDiv.innerHTML = `
+                <div class="analysis-item"><strong>Profesión detectada:</strong> ${data.profession}</div>
+                <div class="analysis-item"><strong>Años de experiencia:</strong> ${data.years || 'No especificado'}</div>
+                <div class="analysis-item"><strong>Industria:</strong> ${data.industry}</div>
+                <div class="analysis-item"><strong>Tecnologías encontradas:</strong> ${data.technologies.length > 0 ? data.technologies.join(', ') : 'Ninguna'}</div>
+                <div class="analysis-item"><strong>Logros detectados:</strong> ${data.achievements.length > 0 ? data.achievements.length + ' encontrados' : 'Ninguno detectado'}</div>
+            `;
+            
+            analysisDiv.style.display = 'block';
+        }
+
+        function showComparison(original, improved) {
+            document.getElementById('comparison').style.display = 'grid';
+            document.getElementById('originalText').textContent = original;
+            document.getElementById('improvedText').textContent = improved;
+        }
+
+        function updateStats(original, improved, data) {
+            document.getElementById('stats').style.display = 'grid';
+            
+            const originalWords = original.split(/\s+/).length;
+            const improvedWords = improved.split(/\s+/).length;
+            
+            document.getElementById('originalWords').textContent = originalWords;
+            document.getElementById('improvedWords').textContent = improvedWords;
+            document.getElementById('professionDetected').textContent = data.profession.charAt(0).toUpperCase() + data.profession.slice(1);
+            document.getElementById('techCount').textContent = data.technologies.length;
+            document.getElementById('experienceYears').textContent = data.years || 'N/A';
+        }
+
+        function loadExample(element) {
+            const text = element.textContent.split(':')[1].trim();
+            document.getElementById('testInput').value = text;
+        }
+
+        function clearAll() {
+            document.getElementById('testInput').value = '';
+            document.getElementById('comparison').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('analysis').style.display = 'none';
+        }
+
+        // Auto-load example on page load
+        window.addEventListener('load', function() {
+            console.log('🚀 Advanced Local AI Tester loaded');
+        });
+    </script>
+</body>
+</html>

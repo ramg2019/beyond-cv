@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Beyond CV</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .dashboard-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #456DFF 0%, #9D62FF 100%);
+            padding: 20px;
+        }
+
+        .dashboard-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .dashboard-title {
+            color: #1e293b;
+        }
+
+        .dashboard-title h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .dashboard-title p {
+            margin: 5px 0 0 0;
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #456DFF, #9D62FF);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(69, 109, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: #456DFF;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .cvs-section {
+            margin-top: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .cvs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .cv-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cv-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            border-color: #456DFF;
+        }
+
+        .cv-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(135deg, #456DFF, #9D62FF);
+        }
+
+        .cv-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .cv-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .cv-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-edit {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #059669;
+        }
+
+        .btn-view {
+            background: #3B82F6;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #2563EB;
+        }
+
+        .btn-delete {
+            background: #EF4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #DC2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #475569;
+        }
+
+        .empty-description {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #456DFF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: #10B981;
+        }
+
+        .toast.error {
+            background: #EF4444;
+        }
+
+        .toast.info {
+            background: #3B82F6;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .dashboard-actions {
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .cvs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <a href="index.html">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Beyond CV</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="create-cv.html">Crear CV</a>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <div class="dashboard-content">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1>Mi Dashboard</h1>
+                    <p id="welcome-text">Cargando información del usuario...</p>
+                </div>
+                <div class="dashboard-actions">
+                    <a href="create-cv.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Crear Nuevo CV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-number" id="total-cvs">-</div>
+                    <div class="stat-label">CVs Creados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="stat-number" id="this-month">-</div>
+                    <div class="stat-label">Este Mes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="stat-number" id="downloads">-</div>
+                    <div class="stat-label">Descargas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-number" id="views">-</div>
+                    <div class="stat-label">Visualizaciones</div>
+                </div>
+            </div>
+
+            <!-- CVs Section -->
+            <div class="cvs-section">
+                <div class="section-header">
+                    <h2 class="section-title">Mis CVs</h2>
+                    <button class="btn btn-secondary" onclick="refreshCVs()">
+                        <i class="fas fa-sync-alt"></i>
+                        Actualizar
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading-state" class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+
+                <!-- CVs Grid -->
+                <div id="cvs-grid" class="cvs-grid" style="display: none;">
+                    <!-- CVs will be loaded here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="empty-title">No tienes CVs creados</div>
+                    <div class="empty-description">
+                        ¡Comienza creando tu primer CV profesional!<br>
+                        Es rápido, fácil y completamente gratis.
+                    </div>
+                    <a href="create-cv.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Crear Mi Primer CV
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">¿Eliminar CV?</h3>
+            <p>Esta acción no se puede deshacer. ¿Estás seguro de que quieres eliminar este CV?</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
+                <button class="btn btn-delete" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i>
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentUser = null;
+        let userCVs = [];
+        let cvToDelete = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏠 Dashboard initializing...');
+            checkAuthAndLoadData();
+        });
+
+        async function checkAuthAndLoadData() {
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error || !user) {
+                    console.log('❌ User not authenticated, redirecting to auth');
+                    window.location.href = 'auth.html';
+                    return;
+                }
+
+                currentUser = user;
+                console.log('✅ User authenticated:', user.email);
+                
+                // Update welcome text
+                const welcomeText = document.getElementById('welcome-text');
+                const firstName = user.user_metadata?.first_name || user.email.split('@')[0];
+                welcomeText.textContent = `Bienvenido, ${firstName}`;
+
+                // Load user data
+                await loadUserCVs();
+                updateStatistics();
+
+            } catch (error) {
+                console.error('Error checking auth:', error);
+                showToast('Error de autenticación', 'error');
+                setTimeout(() => {
+                    window.location.href = 'auth.html';
+                }, 2000);
+            }
+        }
+
+        async function loadUserCVs() {
+            console.log('📄 Loading user CVs...');
+            
+            try {
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .order('updated_at', { ascending: false });
+
+                if (error) {
+                    throw error;
+                }
+
+                userCVs = data || [];
+                console.log(`Found ${userCVs.length} CVs`);
+                
+                // Debug: Log CV data types
+                if (userCVs.length > 0) {
+                    console.log('🔍 CV Data Debug:');
+                    userCVs.forEach((cv, index) => {
+                        console.log(`  CV ${index + 1}: ID=${cv.id} (${typeof cv.id}), Title="${cv.title}"`);
+                    });
+                }
+                
+                displayCVs();
+                
+            } catch (error) {
+                console.error('Error loading CVs:', error);
+                showToast('Error cargando CVs: ' + error.message, 'error');
+                showEmptyState();
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayCVs() {
+            const cvsGrid = document.getElementById('cvs-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (userCVs.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            // Hide empty state and show grid
+            emptyState.style.display = 'none';
+            cvsGrid.style.display = 'grid';
+
+            // Generate CV cards
+            cvsGrid.innerHTML = userCVs.map(cv => createCVCard(cv)).join('');
+            
+            // Add event listeners for CV actions
+            setupCVActionListeners();
+        }
+
+        function setupCVActionListeners() {
+            const cvsGrid = document.getElementById('cvs-grid');
+            
+            // Remove existing listeners to avoid duplicates
+            cvsGrid.removeEventListener('click', handleCVAction);
+            
+            // Add delegated event listener
+            cvsGrid.addEventListener('click', handleCVAction);
+        }
+
+        function handleCVAction(event) {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const action = button.getAttribute('data-action');
+            const cvId = button.getAttribute('data-cv-id'); // Don't parse as int yet
+
+            console.log('🔘 CV Action:', action, 'ID (raw):', cvId, 'Type:', typeof cvId);
+            console.log('🔘 Available CVs:', userCVs.map(cv => ({ id: cv.id, type: typeof cv.id })));
+
+            // Find CV with flexible ID matching
+            const cv = userCVs.find(c => c.id == cvId || c.id === parseInt(cvId) || c.id === cvId.toString());
+            console.log('🔍 Found CV:', cv);
+
+            if (!cv) {
+                console.error('❌ CV not found in userCVs array');
+                showToast(`CV no encontrado (ID: ${cvId})`, 'error');
+                return;
+            }
+
+            switch (action) {
+                case 'edit':
+                    editCV(cv.id);
+                    break;
+                case 'view':
+                    viewCV(cv.id);
+                    break;
+                case 'duplicate':
+                    duplicateCV(cv.id);
+                    break;
+                case 'delete':
+                    showDeleteModal(cv.id);
+                    break;
+                default:
+                    console.warn('Unknown action:', action);
+            }
+        }
+
+        function createCVCard(cv) {
+            const createdDate = new Date(cv.created_at).toLocaleDateString('es-ES');
+            const updatedDate = new Date(cv.updated_at).toLocaleDateString('es-ES');
+            
+            // Extract some preview info from content
+            const content = cv.content || {};
+            const personal = content.personal || {};
+            const experienceCount = (content.experience || []).length;
+            const educationCount = (content.education || []).length;
+            
+            return `
+                <div class="cv-card" data-cv-id="${cv.id}">
+                    <div class="cv-title">${cv.title}</div>
+                    <div class="cv-meta">
+                        <div><i class="fas fa-user"></i> ${personal.firstName || ''} ${personal.lastName || ''}</div>
+                        <div><i class="fas fa-briefcase"></i> ${experienceCount} experiencia(s)</div>
+                        <div><i class="fas fa-graduation-cap"></i> ${educationCount} educación(es)</div>
+                        <div><i class="fas fa-calendar"></i> Creado: ${createdDate}</div>
+                        <div><i class="fas fa-edit"></i> Actualizado: ${updatedDate}</div>
+                    </div>
+                    <div class="cv-actions">
+                        <button class="btn btn-small btn-edit" data-action="edit" data-cv-id="${cv.id}">
+                            <i class="fas fa-edit"></i>
+                            Editar
+                        </button>
+                        <button class="btn btn-small btn-view" data-action="view" data-cv-id="${cv.id}">
+                            <i class="fas fa-eye"></i>
+                            Ver
+                        </button>
+                        <button class="btn btn-small btn-primary" data-action="duplicate" data-cv-id="${cv.id}">
+                            <i class="fas fa-copy"></i>
+                            Duplicar
+                        </button>
+                        <button class="btn btn-small btn-delete" data-action="delete" data-cv-id="${cv.id}">
+                            <i class="fas fa-trash"></i>
+                            Eliminar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateStatistics() {
+            // Update basic stats
+            document.getElementById('total-cvs').textContent = userCVs.length;
+            
+            // Calculate this month's CVs
+            const thisMonth = new Date();
+            const thisMonthCVs = userCVs.filter(cv => {
+                const cvDate = new Date(cv.created_at);
+                return cvDate.getMonth() === thisMonth.getMonth() && 
+                       cvDate.getFullYear() === thisMonth.getFullYear();
+            }).length;
+            
+            document.getElementById('this-month').textContent = thisMonthCVs;
+            
+            // Placeholder values for future features
+            document.getElementById('downloads').textContent = userCVs.length * 2;
+            document.getElementById('views').textContent = userCVs.length * 5;
+        }
+
+        function showEmptyState() {
+            document.getElementById('empty-state').style.display = 'block';
+            document.getElementById('cvs-grid').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-state').style.display = 'none';
+        }
+
+        async function refreshCVs() {
+            document.getElementById('loading-state').style.display = 'flex';
+            document.getElementById('cvs-grid').style.display = 'none';
+            document.getElementById('empty-state').style.display = 'none';
+            
+            await loadUserCVs();
+            updateStatistics();
+        }
+
+        function editCV(cvId) {
+            console.log('✏️ Editing CV:', cvId, 'Type:', typeof cvId);
+            console.log('🔍 Available CVs for edit:', userCVs.map(cv => ({ id: cv.id, title: cv.title })));
+            
+            try {
+                // Find CV with flexible matching
+                const cv = userCVs.find(c => c.id == cvId || c.id === parseInt(cvId) || c.id === cvId.toString());
+                
+                if (!cv) {
+                    console.error('❌ CV not found for editing. Available IDs:', userCVs.map(c => c.id));
+                    showToast(`CV no encontrado para editar (ID: ${cvId})`, 'error');
+                    return;
+                }
+                
+                console.log('✅ Found CV for editing:', cv.title);
+                
+                // Store the CV data in localStorage for editing
+                localStorage.setItem('editingCVId', cv.id.toString());
+                localStorage.setItem('editingCVData', JSON.stringify(cv));
+                
+                showToast('Redirigiendo al editor...', 'success');
+                
+                // Redirect to create-cv.html with edit parameter
+                setTimeout(() => {
+                    window.location.href = 'create-cv.html?edit=' + cv.id;
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Error editing CV:', error);
+                showToast('Error al abrir editor: ' + error.message, 'error');
+            }
+        }
+
+        function viewCV(cvId) {
+            console.log('👁️ Viewing CV:', cvId, 'Type:', typeof cvId);
+            console.log('🔍 Available CVs for view:', userCVs.map(cv => ({ id: cv.id, title: cv.title })));
+            
+            try {
+                // Find CV with flexible matching
+                const cv = userCVs.find(c => c.id == cvId || c.id === parseInt(cvId) || c.id === cvId.toString());
+                
+                if (!cv) {
+                    console.error('❌ CV not found for viewing. Available IDs:', userCVs.map(c => c.id));
+                    showToast(`CV no encontrado para ver (ID: ${cvId})`, 'error');
+                    return;
+                }
+                
+                console.log('✅ Found CV for viewing:', cv.title);
+                showToast('Abriendo vista previa...', 'success');
+                
+                // Create a preview window
+                const previewWindow = window.open('', '_blank', 'width=800,height=1000,scrollbars=yes,resizable=yes');
+                
+                if (!previewWindow) {
+                    showToast('No se pudo abrir la ventana. Verifica que no esté bloqueada por el navegador.', 'error');
+                    return;
+                }
+                
+                previewWindow.document.write(generatePreviewHTML(cv));
+                previewWindow.document.close();
+                
+            } catch (error) {
+                console.error('Error viewing CV:', error);
+                showToast('Error al abrir vista previa: ' + error.message, 'error');
+            }
+        }
+
+        function generatePreviewHTML(cv) {
+            const content = cv.content || {};
+            const personal = content.personal || {};
+            const experience = content.experience || [];
+            const education = content.education || [];
+            const technicalSkills = content.technicalSkills || [];
+            const softSkills = content.softSkills || [];
+            const languages = content.languages || [];
+            const certifications = content.certifications || [];
+            
+            console.log('🔍 Dashboard CV Data Analysis:');
+            console.log('  📋 Full CV object:', cv);
+            console.log('  📋 Content object:', content);
+            console.log('  🎯 Soft Skills from DB:', softSkills);
+            console.log('  🎯 Soft Skills length:', softSkills?.length || 0);
+            console.log('  🎯 Technical Skills from DB:', technicalSkills);
+            console.log('  🎯 Technical Skills length:', technicalSkills?.length || 0);
+
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${cv.title} - Vista Previa</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+                        .section { margin-bottom: 25px; }
+                        .section-title { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 15px; }
+                        .item { margin-bottom: 15px; }
+                        .item-title { font-weight: bold; }
+                        .item-subtitle { color: #666; font-style: italic; }
+                        .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+                        .skill { background: #f0f0f0; padding: 5px 10px; border-radius: 15px; font-size: 0.9em; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>${personal.firstName} ${personal.lastName}</h1>
+                        <p>${personal.email} | ${personal.phone || ''}</p>
+                        <p>${personal.address || ''}</p>
+                        ${personal.linkedin ? `<p>LinkedIn: ${personal.linkedin}</p>` : ''}
+                        ${personal.website ? `<p>Website: ${personal.website}</p>` : ''}
+                    </div>
+
+                    ${personal.professionalSummary ? `
+                        <div class="section">
+                            <h2 class="section-title">Perfil Profesional</h2>
+                            <p>${personal.professionalSummary}</p>
+                        </div>
+                    ` : ''}
+
+                    ${experience.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Experiencia Profesional</h2>
+                            ${experience.map(exp => `
+                                <div class="item">
+                                    <div class="item-title">${exp.jobTitle}</div>
+                                    <div class="item-subtitle">${exp.company} | ${exp.startDate} - ${exp.currentJob ? 'Presente' : exp.endDate}</div>
+                                    <div class="item-subtitle">${exp.location || ''}</div>
+                                    ${exp.description ? `<p>${exp.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${education.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Educación</h2>
+                            ${education.map(edu => `
+                                <div class="item">
+                                    <div class="item-title">${edu.degree}</div>
+                                    <div class="item-subtitle">${edu.institution} | ${edu.startDate} - ${edu.endDate}</div>
+                                    ${edu.description ? `<p>${edu.description}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${technicalSkills.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Habilidades Técnicas</h2>
+                            <div class="skills">
+                                ${technicalSkills.map(skill => `<span class="skill">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${softSkills.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Habilidades Blandas</h2>
+                            <div class="skills">
+                                ${softSkills.map(skill => `<span class="skill">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${languages.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Idiomas</h2>
+                            ${languages.map(lang => `
+                                <div class="item">
+                                    <span class="item-title">${lang.language}</span> - ${lang.proficiency}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${certifications.length > 0 ? `
+                        <div class="section">
+                            <h2 class="section-title">Certificaciones</h2>
+                            ${certifications.map(cert => `
+                                <div class="item">
+                                    <div class="item-title">${cert.name}</div>
+                                    <div class="item-subtitle">${cert.issuer} | ${cert.date}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div style="margin-top: 40px; text-align: center; color: #666; font-size: 0.9em;">
+                        Creado con Beyond CV - ${new Date().toLocaleDateString()}
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+
+        async function duplicateCV(cvId) {
+            console.log('📋 Duplicating CV:', cvId, 'Type:', typeof cvId);
+            console.log('🔍 Available CVs for duplicate:', userCVs.map(cv => ({ id: cv.id, title: cv.title })));
+            
+            try {
+                // Find CV with flexible matching
+                const originalCV = userCVs.find(c => c.id == cvId || c.id === parseInt(cvId) || c.id === cvId.toString());
+                
+                if (!originalCV) {
+                    console.error('❌ CV not found for duplicating. Available IDs:', userCVs.map(c => c.id));
+                    showToast(`CV no encontrado para duplicar (ID: ${cvId})`, 'error');
+                    return;
+                }
+
+                console.log('✅ Found CV for duplicating:', originalCV.title);
+                showToast('Duplicando CV...', 'info');
+
+                // Generate a unique title
+                const timestamp = new Date().toLocaleDateString('es-ES');
+                const duplicatedCV = {
+                    user_id: currentUser.id,
+                    title: `${originalCV.title} (Copia ${timestamp})`,
+                    content: originalCV.content,
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                };
+
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .insert([duplicatedCV])
+                    .select();
+
+                if (error) throw error;
+
+                console.log('✅ CV duplicated successfully:', data);
+                showToast('CV duplicado exitosamente', 'success');
+                
+                // Refresh the list to show the new CV
+                await refreshCVs();
+
+            } catch (error) {
+                console.error('Error duplicating CV:', error);
+                showToast('Error duplicando CV: ' + error.message, 'error');
+            }
+        }
+
+        function showDeleteModal(cvId) {
+            console.log('🗑️ Showing delete modal for CV:', cvId, 'Type:', typeof cvId);
+            
+            // Find CV with flexible matching to verify it exists
+            const cv = userCVs.find(c => c.id == cvId || c.id === parseInt(cvId) || c.id === cvId.toString());
+            
+            if (!cv) {
+                console.error('❌ CV not found for deletion. Available IDs:', userCVs.map(c => c.id));
+                showToast(`CV no encontrado para eliminar (ID: ${cvId})`, 'error');
+                return;
+            }
+            
+            console.log('✅ Found CV for deletion:', cv.title);
+            cvToDelete = cv.id; // Store the actual CV ID
+            document.getElementById('delete-modal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            cvToDelete = null;
+            document.getElementById('delete-modal').classList.remove('show');
+        }
+
+        async function confirmDelete() {
+            if (!cvToDelete) return;
+
+            try {
+                const { error } = await supabase
+                    .from('user_cvs')
+                    .delete()
+                    .eq('id', cvToDelete);
+
+                if (error) throw error;
+
+                showToast('CV eliminado exitosamente', 'success');
+                closeDeleteModal();
+                await refreshCVs();
+
+            } catch (error) {
+                console.error('Error deleting CV:', error);
+                showToast('Error eliminando CV: ' + error.message, 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                showToast('Error cerrando sesión', 'error');
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Handle modal clicks
+        document.getElementById('delete-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>

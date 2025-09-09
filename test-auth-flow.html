@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Authentication Flow - Beyond CV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4d70eb;
+            text-align: center;
+        }
+        .test-step {
+            background: #f8f9fa;
+            border-left: 4px solid #4d70eb;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .test-step h3 {
+            margin-top: 0;
+            color: #2d3748;
+        }
+        .btn {
+            background: #4d70eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background: #3d5bd1;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #cce5ff; color: #004085; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Authentication Flow - Beyond CV</h1>
+        
+        <div class="test-step">
+            <h3>📋 Testing Steps</h3>
+            <p>Follow these steps to test the complete authentication flow:</p>
+            <ol>
+                <li><strong>Landing Page Test:</strong> Click "Test Landing Page" to verify the landing page loads correctly</li>
+                <li><strong>Auth Page Test:</strong> Click "Test Auth Page" to verify the authentication page loads</li>
+                <li><strong>Protected Route Test:</strong> Click "Test CV Creator" to verify authentication protection works</li>
+                <li><strong>Full Flow Test:</strong> Try the complete user journey from landing to CV creator</li>
+            </ol>
+        </div>
+
+        <div class="test-step">
+            <h3>🔗 Quick Navigation</h3>
+            <a href="index.html" class="btn">Test Landing Page</a>
+            <a href="auth.html" class="btn">Test Auth Page</a>
+            <a href="create-cv.html" class="btn">Test CV Creator (Protected)</a>
+        </div>
+
+        <div class="test-step">
+            <h3>🐛 Diagnostic Tools</h3>
+            <a href="test-supabase.html" class="btn btn-secondary">Supabase Diagnostics</a>
+            <a href="check-supabase-keys.html" class="btn btn-secondary">Check API Keys</a>
+        </div>
+
+        <div class="test-step">
+            <h3>✅ Expected Behavior</h3>
+            <div class="status info">
+                <strong>Correct Flow:</strong><br>
+                1. Landing page → Show login button<br>
+                2. Click login → Redirect to auth.html<br>
+                3. Successful login → Redirect to create-cv.html<br>
+                4. Direct access to create-cv.html without auth → Redirect to auth.html<br>
+                5. No redirection loops or "Redirigiendo" messages
+            </div>
+        </div>
+
+        <div class="test-step">
+            <h3>🔧 Implementation Status</h3>
+            <div id="implementationStatus">
+                <div class="status success">✅ Redirection loop fixed</div>
+                <div class="status success">✅ App name updated to "Beyond CV"</div>
+                <div class="status success">✅ Authentication logic centralized in auth-guard.js</div>
+                <div class="status success">✅ localStorage keys updated to 'beyondcv_user'</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Beyond CV Authentication Flow Test Page loaded! 🧪');
+        
+        // Add some basic validation
+        window.addEventListener('load', function() {
+            // Check if main files exist by trying to fetch them
+            const filesToCheck = ['index.html', 'auth.html', 'create-cv.html'];
+            
+            filesToCheck.forEach(file => {
+                fetch(file, { method: 'HEAD' })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log(`✅ ${file} is accessible`);
+                        } else {
+                            console.log(`❌ ${file} is not accessible`);
+                        }
+                    })
+                    .catch(error => {
+                        console.log(`❌ Error checking ${file}:`, error);
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

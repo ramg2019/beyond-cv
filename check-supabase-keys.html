@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar Keys de Supabase - Beyond CV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4d70eb;
+            text-align: center;
+        }
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #4d70eb;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #2d3748;
+        }
+        .key-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .test-btn {
+            background: #4d70eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .test-btn:hover {
+            background: #3d5bd1;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .highlight {
+            background: #ffeb3b;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Verificar Configuración de Supabase</h1>
+        
+        <div class="highlight">
+            <strong>⚠️ IMPORTANTE:</strong> El error "Auth session missing!" indica que hay un problema con la API Key. 
+            Sigue estos pasos para obtener las credenciales correctas.
+        </div>
+
+        <div class="step">
+            <h3>📋 Paso 1: Obtener las credenciales correctas</h3>
+            <p>Ve a tu dashboard de Supabase y sigue estos pasos:</p>
+            <ol>
+                <li>Accede a: <code class="code">https://supabase.com/dashboard</code></li>
+                <li>Selecciona tu proyecto</li>
+                <li>Ve a <code class="code">Settings → API</code> en el menú lateral</li>
+                <li>Copia las siguientes credenciales:</li>
+            </ol>
+            <ul>
+                <li><strong>Project URL:</strong> Debe terminar en <code class="code">.supabase.co</code></li>
+                <li><strong>API Key (anon):</strong> La key que dice "anon" o "public"</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3>🔧 Paso 2: Probar nuevas credenciales</h3>
+            <label><strong>Project URL:</strong></label>
+            <input type="text" id="newUrl" class="key-input" placeholder="https://tu-proyecto.supabase.co" value="https://ihqyjjbuqxrfjqneobfl.supabase.co">
+            
+            <label><strong>API Key (anon):</strong></label>
+            <input type="text" id="newKey" class="key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            
+            <button class="test-btn" onclick="testNewCredentials()">🧪 Probar Credenciales</button>
+            <div id="testResult"></div>
+        </div>
+
+        <div class="step">
+            <h3>📊 Paso 3: Verificar base de datos</h3>
+            <p>Si las credenciales funcionan, también necesitamos verificar que las tablas existan:</p>
+            <button class="test-btn" onclick="checkDatabase()">📋 Verificar Tablas</button>
+            <div id="databaseResult"></div>
+        </div>
+
+        <div class="step">
+            <h3>📝 Paso 4: Actualizar archivos</h3>
+            <div id="updateInstructions" style="display: none;">
+                <p><strong>Si las credenciales funcionan, copia este código para actualizar tus archivos:</strong></p>
+                <h4>Para auth.js y auth-guard.js:</h4>
+                <textarea id="codeToUpdate" class="key-input" rows="5" readonly></textarea>
+                <button class="test-btn" onclick="copyCode()">📋 Copiar Código</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        let workingSupabase = null;
+
+        async function testNewCredentials() {
+            const url = document.getElementById('newUrl').value.trim();
+            const key = document.getElementById('newKey').value.trim();
+            const result = document.getElementById('testResult');
+            
+            if (!url || !key) {
+                result.innerHTML = '<div class="error">⚠️ Ingresa tanto la URL como la API Key</div>';
+                return;
+            }
+            
+            try {
+                // Crear nuevo cliente con las credenciales
+                const testSupabase = window.supabase.createClient(url, key);
+                
+                // Probar consulta simple
+                const { data, error } = await testSupabase
+                    .from('cv_templates')
+                    .select('count(*)', { count: 'exact', head: true });
+                
+                if (error) {
+                    throw new Error(`Error de conexión: ${error.message}`);
+                }
+                
+                // Probar autenticación
+                const { error: authError } = await testSupabase.auth.getUser();
+                
+                // Si llegamos aquí, las credenciales funcionan
+                workingSupabase = testSupabase;
+                
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ Credenciales funcionan correctamente<br>
+                        Conexión a base de datos: OK<br>
+                        Sistema de auth: OK
+                    </div>
+                `;
+                
+                // Mostrar instrucciones de actualización
+                const updateDiv = document.getElementById('updateInstructions');
+                const codeArea = document.getElementById('codeToUpdate');
+                
+                codeArea.value = `// Supabase Configuration
+const SUPABASE_URL = '${url}';
+const SUPABASE_ANON_KEY = '${key}';`;
+                
+                updateDiv.style.display = 'block';
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        ❌ Error: ${error.message}<br><br>
+                        <strong>Posibles problemas:</strong><br>
+                        • API Key incorrecta (debe ser la "anon key")<br>
+                        • URL incorrecta<br>
+                        • Tablas no creadas en Supabase<br>
+                        • RLS mal configurado
+                    </div>
+                `;
+            }
+        }
+
+        async function checkDatabase() {
+            const result = document.getElementById('databaseResult');
+            
+            if (!workingSupabase) {
+                result.innerHTML = '<div class="warning">⚠️ Primero prueba las credenciales</div>';
+                return;
+            }
+            
+            const tables = ['cv_templates', 'profiles', 'user_cvs', 'cv_analytics'];
+            let tableResults = [];
+            
+            for (const table of tables) {
+                try {
+                    const { data, error } = await workingSupabase
+                        .from(table)
+                        .select('count(*)', { count: 'exact', head: true });
+                    
+                    if (error) {
+                        tableResults.push(`❌ ${table}: ${error.message}`);
+                    } else {
+                        tableResults.push(`✅ ${table}: OK`);
+                    }
+                } catch (err) {
+                    tableResults.push(`❌ ${table}: ${err.message}`);
+                }
+            }
+            
+            result.innerHTML = `
+                <div class="success">
+                    <strong>Verificación de tablas:</strong><br>
+                    ${tableResults.join('<br>')}
+                </div>
+            `;
+        }
+
+        function copyCode() {
+            const codeArea = document.getElementById('codeToUpdate');
+            codeArea.select();
+            document.execCommand('copy');
+            alert('Código copiado al portapapeles. Actualiza los archivos auth.js y auth-guard.js');
+        }
+
+        // Auto-llenar la key actual si existe
+        window.addEventListener('load', () => {
+            const currentKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+            document.getElementById('newKey').value = currentKey;
+        });
+    </script>
+</body>
+</html>

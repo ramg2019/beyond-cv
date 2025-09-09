@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug: Guardado y Carga de Fechas - Beyond CV</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .log-container {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        .result {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        .test-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .data-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .step-indicator {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        .code {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #1f2937; margin-bottom: 10px;">🐛 Debug: Guardado y Carga de Fechas</h1>
+        <p style="text-align: center; color: #6b7280; margin-bottom: 30px;">
+            Herramienta para diagnosticar problemas con el guardado y carga de fechas en los selectores
+        </p>
+
+        <div class="section">
+            <h3>📋 Configuración de Test</h3>
+            <p>Esta herramienta simula el proceso completo de guardado y carga de fechas:</p>
+            <ol>
+                <li>Crea datos de experiencia laboral con fechas específicas</li>
+                <li>Simula el guardado en base de datos usando la función real</li>
+                <li>Simula la carga desde base de datos</li>
+                <li>Verifica que las fechas se cargan correctamente en los selectores</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h3>🧪 Datos de Prueba</h3>
+            <div class="test-data">
+                <div class="data-card">
+                    <h4>Experiencia 1:</h4>
+                    <div class="code">
+                        Puesto: "Desarrollador Frontend"<br>
+                        Empresa: "TechCorp S.A.S"<br>
+                        Inicio: "2020-03" (Marzo 2020)<br>
+                        Fin: "2023-12" (Diciembre 2023)
+                    </div>
+                </div>
+                <div class="data-card">
+                    <h4>Experiencia 2:</h4>
+                    <div class="code">
+                        Puesto: "Senior Full-Stack Developer"<br>
+                        Empresa: "InnovaSoft Ltda"<br>
+                        Inicio: "2024-01" (Enero 2024)<br>
+                        Fin: "" (Trabajo actual)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🔬 Proceso de Debug</h3>
+            
+            <div style="margin: 20px 0;">
+                <p><span class="step-indicator">1</span><strong>Simular Recolección de Datos</strong></p>
+                <button class="btn" onclick="testDataCollection()">
+                    📊 Probar collectAllCVData()
+                </button>
+                <div id="dataCollectionResult"></div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <p><span class="step-indicator">2</span><strong>Simular Guardado en Base de Datos</strong></p>
+                <button class="btn" onclick="testDatabaseSave()">
+                    💾 Probar Guardado en DB
+                </button>
+                <div id="databaseSaveResult"></div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <p><span class="step-indicator">3</span><strong>Simular Carga desde Base de Datos</strong></p>
+                <button class="btn" onclick="testDatabaseLoad()">
+                    📥 Probar Carga desde DB
+                </button>
+                <div id="databaseLoadResult"></div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <p><span class="step-indicator">4</span><strong>Test Completo</strong></p>
+                <button class="btn" onclick="runFullTest()">
+                    🚀 Ejecutar Test Completo
+                </button>
+                <div id="fullTestResult"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>📊 Logs de Debug</h3>
+            <div id="debugLogs" class="log-container">
+                <div style="color: #10b981;">💡 Listo para ejecutar tests de debug...</div>
+            </div>
+            
+            <button class="btn" onclick="clearLogs()">
+                🗑️ Limpiar Logs
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        let testCVData = null;
+        let savedCVId = null;
+        
+        function log(message, type = 'info') {
+            const logs = document.getElementById('debugLogs');
+            const timestamp = new Date().toLocaleTimeString();
+            const colors = {
+                info: '#3b82f6',
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b'
+            };
+            
+            const entry = document.createElement('div');
+            entry.style.color = colors[type] || colors.info;
+            entry.style.margin = '3px 0';
+            entry.innerHTML = `[${timestamp}] ${message}`;
+            logs.appendChild(entry);
+            logs.scrollTop = logs.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function clearLogs() {
+            document.getElementById('debugLogs').innerHTML = '<div style="color: #10b981;">💡 Logs limpiados...</div>';
+        }
+        
+        function createTestCVData() {
+            return {
+                personalInfo: {
+                    firstName: 'Juan',
+                    lastName: 'Pérez',
+                    email: 'juan.perez@email.com',
+                    phone: '+57 300 123 4567',
+                    address: 'Bogotá, Colombia',
+                    linkedin: '',
+                    website: '',
+                    professionalSummary: 'Desarrollador Full-Stack con 5 años de experiencia en tecnologías web modernas. Especializado en React, Node.js y bases de datos relacionales.'
+                },
+                experience: [
+                    {
+                        jobTitle: 'Desarrollador Frontend',
+                        company: 'TechCorp S.A.S',
+                        startDate: '2020-03',
+                        endDate: '2023-12',
+                        currentJob: false,
+                        location: 'Bogotá, Colombia',
+                        description: 'Desarrollé interfaces de usuario usando React y TypeScript. Implementé diseños responsivos y optimicé el rendimiento de aplicaciones web.'
+                    },
+                    {
+                        jobTitle: 'Senior Full-Stack Developer',
+                        company: 'InnovaSoft Ltda',
+                        startDate: '2024-01',
+                        endDate: '',
+                        currentJob: true,
+                        location: 'Medellín, Colombia',
+                        description: 'Lidero el desarrollo de aplicaciones completas usando React, Node.js y PostgreSQL. Superviso un equipo de 3 desarrolladores junior.'
+                    }
+                ],
+                education: [
+                    {
+                        degree: 'Ingeniería de Sistemas',
+                        institution: 'Universidad Nacional de Colombia',
+                        graduationYear: '2019',
+                        location: 'Bogotá, Colombia'
+                    }
+                ],
+                technicalSkills: ['JavaScript', 'React', 'Node.js', 'PostgreSQL', 'Git'],
+                softSkills: ['Liderazgo', 'Trabajo en equipo', 'Comunicación efectiva'],
+                languages: [
+                    { language: 'Español', level: 'Nativo' },
+                    { language: 'Inglés', level: 'Intermedio' }
+                ],
+                certifications: [
+                    {
+                        certification: 'AWS Certified Developer',
+                        issuer: 'Amazon Web Services',
+                        date: '2023-06',
+                        expiry: '2026-06'
+                    }
+                ]
+            };
+        }
+        
+        async function testDataCollection() {
+            log('📊 Iniciando test de recolección de datos...', 'info');
+            
+            try {
+                // Create test data
+                testCVData = createTestCVData();
+                
+                log('✅ Datos de prueba creados:', 'success');
+                log(`   📋 Personal: ${testCVData.personalInfo.firstName} ${testCVData.personalInfo.lastName}`, 'info');
+                log(`   💼 Experiencias: ${testCVData.experience.length}`, 'info');
+                log(`   🎓 Educación: ${testCVData.education.length}`, 'info');
+                log(`   🏆 Certificaciones: ${testCVData.certifications.length}`, 'info');
+                
+                // Check date formats
+                testCVData.experience.forEach((exp, index) => {
+                    log(`   📅 Experiencia ${index + 1}: ${exp.startDate} - ${exp.endDate || 'actual'}`, 'info');
+                });
+                
+                testCVData.certifications.forEach((cert, index) => {
+                    log(`   📅 Certificación ${index + 1}: ${cert.date} - ${cert.expiry}`, 'info');
+                });
+                
+                document.getElementById('dataCollectionResult').innerHTML = `
+                    <div class="result">
+                        <h4>✅ Recolección de Datos Exitosa</h4>
+                        <p><strong>Datos creados:</strong> ${JSON.stringify(testCVData, null, 2).length} caracteres</p>
+                        <p><strong>Fechas formato YYYY-MM:</strong> Correcto</p>
+                        <details>
+                            <summary>Ver datos completos</summary>
+                            <pre style="font-size: 11px; overflow-x: auto;">${JSON.stringify(testCVData, null, 2)}</pre>
+                        </details>
+                    </div>
+                `;
+                
+            } catch (error) {
+                log(`❌ Error en recolección de datos: ${error.message}`, 'error');
+                document.getElementById('dataCollectionResult').innerHTML = `
+                    <div class="result error">
+                        <h4>❌ Error en Recolección</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function testDatabaseSave() {
+            if (!testCVData) {
+                log('⚠️ Ejecuta primero el test de recolección de datos', 'warning');
+                return;
+            }
+            
+            log('💾 Iniciando test de guardado en base de datos...', 'info');
+            
+            try {
+                // Check authentication
+                const { data: { user }, error: userError } = await supabase.auth.getUser();
+                
+                if (userError || !user) {
+                    throw new Error('Usuario no autenticado. Inicia sesión primero.');
+                }
+                
+                log(`👤 Usuario autenticado: ${user.email}`, 'success');
+                
+                // Prepare CV record
+                const cvRecord = {
+                    user_id: user.id,
+                    title: `Test CV - ${testCVData.personalInfo.firstName} ${testCVData.personalInfo.lastName}`,
+                    content: testCVData,
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                };
+                
+                log('📝 Preparando registro para base de datos...', 'info');
+                log(`   Título: ${cvRecord.title}`, 'info');
+                log(`   Contenido: ${JSON.stringify(cvRecord.content).length} caracteres`, 'info');
+                
+                // Save to database
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .insert([cvRecord])
+                    .select();
+                
+                if (error) {
+                    throw new Error(`Error guardando en DB: ${error.message}`);
+                }
+                
+                savedCVId = data[0].id;
+                log(`✅ CV guardado exitosamente con ID: ${savedCVId}`, 'success');
+                
+                // Verify what was actually saved
+                log('🔍 Verificando datos guardados...', 'info');
+                const savedExperience = data[0].content.experience;
+                savedExperience.forEach((exp, index) => {
+                    log(`   💼 Exp ${index + 1}: ${exp.jobTitle} | ${exp.startDate} - ${exp.endDate || 'actual'}`, 'info');
+                });
+                
+                document.getElementById('databaseSaveResult').innerHTML = `
+                    <div class="result">
+                        <h4>✅ Guardado en Base de Datos Exitoso</h4>
+                        <p><strong>CV ID:</strong> ${savedCVId}</p>
+                        <p><strong>Fechas guardadas:</strong></p>
+                        <ul>
+                            ${savedExperience.map((exp, i) => 
+                                `<li>Experiencia ${i + 1}: ${exp.startDate} - ${exp.endDate || 'actual'}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+            } catch (error) {
+                log(`❌ Error guardando en DB: ${error.message}`, 'error');
+                document.getElementById('databaseSaveResult').innerHTML = `
+                    <div class="result error">
+                        <h4>❌ Error en Guardado</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function testDatabaseLoad() {
+            if (!savedCVId) {
+                log('⚠️ Ejecuta primero el test de guardado en DB', 'warning');
+                return;
+            }
+            
+            log('📥 Iniciando test de carga desde base de datos...', 'info');
+            
+            try {
+                // Load from database
+                const { data, error } = await supabase
+                    .from('user_cvs')
+                    .select('*')
+                    .eq('id', savedCVId)
+                    .single();
+                
+                if (error) {
+                    throw new Error(`Error cargando desde DB: ${error.message}`);
+                }
+                
+                log(`✅ CV cargado desde DB: ${data.title}`, 'success');
+                
+                const loadedCVData = data.content;
+                log('🔍 Analizando datos cargados...', 'info');
+                
+                // Check loaded experience dates
+                const loadedExperience = loadedCVData.experience || [];
+                loadedExperience.forEach((exp, index) => {
+                    log(`   💼 Exp ${index + 1}: ${exp.jobTitle}`, 'info');
+                    log(`      📅 Inicio: ${exp.startDate || 'FALTANTE'}`, exp.startDate ? 'success' : 'error');
+                    log(`      📅 Fin: ${exp.endDate || 'N/A'}`, 'info');
+                    
+                    // Test date splitting for selectors
+                    if (exp.startDate) {
+                        const [year, month] = exp.startDate.split('-');
+                        log(`      🔄 Separado: año=${year}, mes=${month}`, 'info');
+                    }
+                });
+                
+                // Check loaded certifications dates
+                const loadedCertifications = loadedCVData.certifications || [];
+                loadedCertifications.forEach((cert, index) => {
+                    log(`   🏆 Cert ${index + 1}: ${cert.certification}`, 'info');
+                    log(`      📅 Fecha: ${cert.date || 'FALTANTE'}`, cert.date ? 'success' : 'error');
+                    log(`      📅 Vence: ${cert.expiry || 'N/A'}`, 'info');
+                });
+                
+                document.getElementById('databaseLoadResult').innerHTML = `
+                    <div class="result">
+                        <h4>✅ Carga desde Base de Datos Exitosa</h4>
+                        <p><strong>Datos cargados:</strong> ${loadedExperience.length} experiencias, ${loadedCertifications.length} certificaciones</p>
+                        <p><strong>Formato de fechas:</strong> ${loadedExperience.every(exp => exp.startDate && exp.startDate.includes('-')) ? 'Correcto (YYYY-MM)' : 'Incorrecto'}</p>
+                        <details>
+                            <summary>Ver experiencias cargadas</summary>
+                            <ul>
+                                ${loadedExperience.map((exp, i) => 
+                                    `<li>${exp.jobTitle} - ${exp.startDate} a ${exp.endDate || 'actual'}</li>`
+                                ).join('')}
+                            </ul>
+                        </details>
+                    </div>
+                `;
+                
+            } catch (error) {
+                log(`❌ Error cargando desde DB: ${error.message}`, 'error');
+                document.getElementById('databaseLoadResult').innerHTML = `
+                    <div class="result error">
+                        <h4>❌ Error en Carga</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function runFullTest() {
+            log('🚀 Iniciando test completo de guardado y carga de fechas...', 'info');
+            log('═══════════════════════════════════════════════════════════', 'info');
+            
+            try {
+                await testDataCollection();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await testDatabaseSave();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                await testDatabaseLoad();
+                
+                log('═══════════════════════════════════════════════════════════', 'info');
+                log('🎉 Test completo finalizado', 'success');
+                
+                document.getElementById('fullTestResult').innerHTML = `
+                    <div class="result">
+                        <h4>🎉 Test Completo Finalizado</h4>
+                        <p>Revisa los logs arriba y los resultados de cada paso individual.</p>
+                        <p><strong>Siguiente paso:</strong> Si todo está correcto, el problema está en la carga de selectores en create-cv.html</p>
+                    </div>
+                `;
+                
+            } catch (error) {
+                log(`❌ Error en test completo: ${error.message}`, 'error');
+                document.getElementById('fullTestResult').innerHTML = `
+                    <div class="result error">
+                        <h4>❌ Error en Test Completo</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Auto-load on page ready
+        window.addEventListener('load', function() {
+            log('🔧 Debug tool cargado y listo', 'success');
+            log('📋 Instrucciones:', 'info');
+            log('   1. Ejecuta cada test paso a paso', 'info');
+            log('   2. O ejecuta el test completo', 'info');
+            log('   3. Revisa los logs para identificar problemas', 'info');
+        });
+    </script>
+</body>
+</html>

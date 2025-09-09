@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Gemini API - Beyond CV</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #1f2937;
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+        }
+        .header p {
+            color: #6b7280;
+            margin: 0;
+        }
+        .test-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled { 
+            background: #94a3b8; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+        .output {
+            background: #1f2937;
+            color: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 5px 0;
+        }
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .status.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .status.warning {
+            background: #fefce8;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .status.info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #c7d2fe;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Verificación de API Google Gemini</h1>
+            <p>Prueba la conectividad y funcionalidad de la API de Google Gemini</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🔐 Verificación de API Key</h3>
+            <div id="apiStatus" class="status info">
+                <span>🔍 Esperando verificación...</span>
+            </div>
+            <button id="testApiBtn" class="btn" onclick="testAPIKey()">
+                <span>🚀 Verificar API Key</span>
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>💬 Prueba de Conversación</h3>
+            <button id="testChatBtn" class="btn" onclick="testSimpleChat()" disabled>
+                <span>💭 Hacer Pregunta Simple</span>
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Prueba de Mejora de CV</h3>
+            <button id="testCVBtn" class="btn" onclick="testCVImprovement()" disabled>
+                <span>✨ Probar Mejora de CV</span>
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Logs de Actividad</h3>
+            <div id="output" class="output">Iniciando verificación de API...</div>
+        </div>
+    </div>
+
+    <script>
+        // Google Gemini AI Configuration
+        const GEMINI_API_KEY = 'AIzaSyBQija1Yp1hlF06IWG5nr9SKWZDCb1Jp2o';
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
+
+        let apiWorking = false;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const icons = {
+                success: '✅',
+                error: '❌', 
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            const prefix = icons[type] || 'ℹ️';
+            output.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`${prefix} ${message}`);
+        }
+
+        function updateStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.className = `status ${status}`;
+            element.innerHTML = `<span>${message}</span>`;
+        }
+
+        async function testAPIKey() {
+            const button = document.getElementById('testApiBtn');
+            button.disabled = true;
+            button.innerHTML = '<span>🔍 Verificando...</span>';
+            
+            log('🔍 Iniciando verificación de API Key...');
+            log(`🔑 API Key: ${GEMINI_API_KEY.substring(0, 20)}...`);
+            log(`🌐 URL del API: ${GEMINI_API_URL}`);
+
+            try {
+                const testPrompt = "Responde solo con: 'API funcionando correctamente'";
+                
+                const requestBody = {
+                    contents: [{
+                        parts: [{
+                            text: testPrompt
+                        }]
+                    }]
+                };
+
+                log('📤 Enviando solicitud de prueba...');
+                
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                log(`📡 Código de respuesta: ${response.status}`);
+                log(`📋 Estado: ${response.statusText}`);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    log('📥 Respuesta recibida exitosamente');
+                    
+                    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                        const responseText = data.candidates[0].content.parts[0].text;
+                        log(`💬 Respuesta de Gemini: "${responseText}"`);
+                        
+                        updateStatus('apiStatus', 'success', '✅ API Key válida y funcionando');
+                        apiWorking = true;
+                        
+                        // Enable other test buttons
+                        document.getElementById('testChatBtn').disabled = false;
+                        document.getElementById('testCVBtn').disabled = false;
+                        
+                        log('✅ Verificación exitosa - API está funcionando correctamente', 'success');
+                    } else {
+                        throw new Error('Formato de respuesta inválido');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Error del servidor: ${errorText}`, 'error');
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+            } catch (error) {
+                log(`❌ Error en verificación: ${error.message}`, 'error');
+                updateStatus('apiStatus', 'error', '❌ Error: API Key inválida o problema de conectividad');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<span>🔄 Verificar Nuevamente</span>';
+            }
+        }
+
+        async function testSimpleChat() {
+            if (!apiWorking) {
+                alert('Primero verifica que la API Key esté funcionando');
+                return;
+            }
+
+            const button = document.getElementById('testChatBtn');
+            button.disabled = true;
+            button.innerHTML = '<span>🤔 Pensando...</span>';
+
+            log('💭 Iniciando prueba de conversación simple...');
+
+            try {
+                const prompt = "¿Cuáles son 3 consejos breves para mejorar un CV? Responde en español, máximo 100 palabras.";
+                
+                const requestBody = {
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }]
+                };
+
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const responseText = data.candidates[0].content.parts[0].text;
+                    
+                    log('💡 Respuesta de Gemini sobre consejos de CV:', 'success');
+                    log(`"${responseText}"`);
+                    log('✅ Prueba de conversación exitosa', 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+            } catch (error) {
+                log(`❌ Error en prueba de conversación: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<span>💭 Hacer Pregunta Simple</span>';
+            }
+        }
+
+        async function testCVImprovement() {
+            if (!apiWorking) {
+                alert('Primero verifica que la API Key esté funcionando');
+                return;
+            }
+
+            const button = document.getElementById('testCVBtn');
+            button.disabled = true;
+            button.innerHTML = '<span>✨ Mejorando...</span>';
+
+            log('📝 Iniciando prueba de mejora de CV...');
+
+            const originalText = "Soy desarrollador con experiencia en JavaScript. Me gusta programar y resolver problemas.";
+            log(`📋 Texto original: "${originalText}"`);
+
+            try {
+                const prompt = `Eres un experto en recursos humanos. Mejora este resumen profesional para que sea más atractivo:
+
+"${originalText}"
+
+Instrucciones:
+- Hazlo más profesional y específico
+- Mantén la esencia original
+- Máximo 2-3 líneas
+- Solo responde con el texto mejorado`;
+                
+                const requestBody = {
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }]
+                };
+
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const improvedText = data.candidates[0].content.parts[0].text.trim();
+                    
+                    log('✨ Texto mejorado por Gemini:', 'success');
+                    log(`"${improvedText}"`);
+                    log('🎯 Comparación:');
+                    log(`   Original: ${originalText.length} caracteres`);
+                    log(`   Mejorado: ${improvedText.length} caracteres`);
+                    log('✅ Prueba de mejora de CV exitosa', 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+            } catch (error) {
+                log(`❌ Error en prueba de mejora de CV: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<span>✨ Probar Mejora de CV</span>';
+            }
+        }
+
+        // Auto-start verification on load
+        window.addEventListener('load', function() {
+            log('🚀 Verificador de API Gemini iniciado', 'success');
+            log('🔧 Sistema listo para verificación');
+            
+            // Auto-test API key after 1 second
+            setTimeout(testAPIKey, 1000);
+        });
+    </script>
+</body>
+</html>

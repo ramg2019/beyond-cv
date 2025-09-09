@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Authentication - Beyond CV</title>
+    <style>
+        body {
+            font-family: 'Consolas', 'Monaco', monospace;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #4d70eb;
+            text-align: center;
+        }
+        .debug-panel {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4d70eb;
+        }
+        .debug-panel h3 {
+            margin-top: 0;
+            color: #4d70eb;
+        }
+        .btn {
+            background: #4d70eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #3d5bd1;
+        }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .log {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #444;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .log-info { color: #17a2b8; }
+        .log-success { color: #28a745; }
+        .log-error { color: #dc3545; }
+        .log-warning { color: #ffc107; }
+        .status-good { color: #28a745; }
+        .status-bad { color: #dc3545; }
+        input {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #444;
+            border-radius: 5px;
+            background: #333;
+            color: #fff;
+            width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Authentication - Beyond CV</h1>
+        
+        <div class="debug-panel">
+            <h3>📊 Estado Actual</h3>
+            <div id="currentStatus">Cargando...</div>
+        </div>
+        
+        <div class="debug-panel">
+            <h3>🧪 Test de Registro</h3>
+            <input type="email" id="testEmail" placeholder="test@ejemplo.com" value="test@ejemplo.com">
+            <input type="password" id="testPassword" placeholder="Password123!" value="Password123!">
+            <br>
+            <button class="btn" onclick="testRegistration()">🔥 Probar Registro</button>
+            <button class="btn" onclick="testLogin()">🔑 Probar Login</button>
+            <button class="btn btn-danger" onclick="forceSignOut()">🚪 Cerrar Sesión</button>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="debug-panel">
+            <h3>📋 Log en Tiempo Real</h3>
+            <button class="btn btn-success" onclick="clearLog()">🗑️ Limpiar Log</button>
+            <button class="btn" onclick="startListening()">👂 Iniciar Escucha</button>
+            <div id="realTimeLog" class="log"></div>
+        </div>
+        
+        <div class="debug-panel">
+            <h3>🔗 Navegación</h3>
+            <button class="btn" onclick="goToAuth()">🔐 Ir a Auth</button>
+            <button class="btn" onclick="goToCV()">📄 Ir a CV Creator</button>
+            <button class="btn" onclick="goToHome()">🏠 Ir a Inicio</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let isListening = false;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('realTimeLog');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `[${time}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function clearLog() {
+            document.getElementById('realTimeLog').innerHTML = '';
+        }
+
+        async function updateStatus() {
+            const statusDiv = document.getElementById('currentStatus');
+            
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error) {
+                    statusDiv.innerHTML = `<span class="status-bad">❌ Error: ${error.message}</span>`;
+                    return;
+                }
+                
+                if (user) {
+                    statusDiv.innerHTML = `
+                        <span class="status-good">✅ Usuario autenticado</span><br>
+                        Email: ${user.email}<br>
+                        ID: ${user.id}<br>
+                        Última conexión: ${new Date(user.last_sign_in_at).toLocaleString()}<br>
+                        LocalStorage: ${localStorage.getItem('beyondcv_user') ? '✅ Presente' : '❌ Ausente'}
+                    `;
+                } else {
+                    statusDiv.innerHTML = `<span class="status-bad">❌ No hay usuario autenticado</span>`;
+                }
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<span class="status-bad">❌ Error de conexión: ${error.message}</span>`;
+            }
+        }
+
+        async function testRegistration() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (!email || !password) {
+                resultsDiv.innerHTML = '<span class="status-bad">❌ Ingresa email y contraseña</span>';
+                return;
+            }
+            
+            log(`Intentando registro con ${email}`, 'info');
+            resultsDiv.innerHTML = '<span class="status-good">🔄 Registrando...</span>';
+            
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            first_name: 'Test',
+                            last_name: 'User',
+                            full_name: 'Test User'
+                        }
+                    }
+                });
+                
+                if (error) throw error;
+                
+                log(`✅ Registro exitoso: ${data.user?.email}`, 'success');
+                resultsDiv.innerHTML = `
+                    <span class="status-good">✅ Registro exitoso</span><br>
+                    Usuario: ${data.user?.email}<br>
+                    Confirmado: ${data.user?.email_confirmed_at ? 'Sí' : 'No'}<br>
+                    Sesión: ${data.session ? 'Creada' : 'No creada'}
+                `;
+                
+                updateStatus();
+                
+            } catch (error) {
+                log(`❌ Error en registro: ${error.message}`, 'error');
+                resultsDiv.innerHTML = `<span class="status-bad">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (!email || !password) {
+                resultsDiv.innerHTML = '<span class="status-bad">❌ Ingresa email y contraseña</span>';
+                return;
+            }
+            
+            log(`Intentando login con ${email}`, 'info');
+            resultsDiv.innerHTML = '<span class="status-good">🔄 Iniciando sesión...</span>';
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+                
+                if (error) throw error;
+                
+                log(`✅ Login exitoso: ${data.user?.email}`, 'success');
+                resultsDiv.innerHTML = `
+                    <span class="status-good">✅ Login exitoso</span><br>
+                    Usuario: ${data.user?.email}<br>
+                    Sesión: ${data.session ? 'Activa' : 'Inactiva'}<br>
+                    Token: ${data.session?.access_token ? 'Presente' : 'Ausente'}
+                `;
+                
+                updateStatus();
+                
+            } catch (error) {
+                log(`❌ Error en login: ${error.message}`, 'error');
+                resultsDiv.innerHTML = `<span class="status-bad">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function forceSignOut() {
+            log('Cerrando sesión...', 'info');
+            
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                log('✅ Sesión cerrada correctamente', 'success');
+                updateStatus();
+                
+            } catch (error) {
+                log(`❌ Error cerrando sesión: ${error.message}`, 'error');
+            }
+        }
+
+        function startListening() {
+            if (isListening) return;
+            
+            isListening = true;
+            log('👂 Iniciando escucha de eventos de autenticación...', 'info');
+            
+            supabase.auth.onAuthStateChange((event, session) => {
+                log(`🔔 Evento de auth: ${event}`, 'warning');
+                
+                if (session?.user) {
+                    log(`👤 Usuario: ${session.user.email}`, 'info');
+                }
+                
+                // Simular la lógica de redirección
+                if (event === 'SIGNED_IN' && session) {
+                    log('🔄 SIGNED_IN detectado - debería redirigir ahora', 'warning');
+                    
+                    // Verificar si estamos en página de auth
+                    const isAuthPage = window.location.href.includes('auth.html');
+                    log(`📍 ¿Estamos en auth.html? ${isAuthPage}`, 'info');
+                    
+                    if (isAuthPage) {
+                        log('✅ Deberíamos redirigir a create-cv.html en 1 segundo', 'success');
+                    } else {
+                        log('⚠️ No estamos en auth.html, no hay redirección', 'warning');
+                    }
+                }
+                
+                updateStatus();
+            });
+        }
+
+        // Navigation functions
+        function goToAuth() { window.location.href = 'auth.html'; }
+        function goToCV() { window.location.href = 'create-cv.html'; }
+        function goToHome() { window.location.href = 'index.html'; }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            updateStatus();
+            log('🚀 Debug panel iniciado', 'success');
+        });
+    </script>
+</body>
+</html>

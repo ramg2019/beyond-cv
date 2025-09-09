@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar Sesión - Beyond CV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            background: #f5f5f5;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4d70eb;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background: #4d70eb;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #3d5bd1;
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .status {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .info { background: #cce5ff; color: #004085; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Limpiar Sesión - Beyond CV</h1>
+        
+        <div id="status" class="status info">
+            <strong>Estado:</strong> Verificando sesión actual...
+        </div>
+        
+        <div id="sessionInfo"></div>
+        
+        <button class="btn btn-danger" onclick="clearAllSessions()">
+            🗑️ Limpiar Todas las Sesiones
+        </button>
+        
+        <button class="btn" onclick="checkSessionStatus()">
+            🔍 Verificar Estado de Sesión
+        </button>
+        
+        <br><br>
+        
+        <a href="index.html" class="btn">
+            🏠 Volver al Inicio
+        </a>
+        
+        <a href="auth.html" class="btn">
+            🔐 Ir a Login
+        </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://ihqyjjbuqxrfjqneobfl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlocXlqamJ1cXhyZmpxbmVvYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ3NzQ2MDMsImV4cCI6MjA3MDM1MDYwM30.zIio9UQ-gZQp1zHZBfBPxo1LWESOEcsGA0D9s6PJH3k';
+
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function checkSessionStatus() {
+            const statusDiv = document.getElementById('status');
+            const sessionDiv = document.getElementById('sessionInfo');
+            
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error) {
+                    statusDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                    statusDiv.className = 'status info';
+                    return;
+                }
+                
+                if (user) {
+                    statusDiv.innerHTML = '<strong>Estado:</strong> Sesión activa encontrada ✅';
+                    statusDiv.className = 'status info';
+                    
+                    sessionDiv.innerHTML = `
+                        <div class="status info">
+                            <strong>Información de la sesión:</strong><br>
+                            Email: ${user.email}<br>
+                            ID: ${user.id}<br>
+                            Última conexión: ${new Date(user.last_sign_in_at).toLocaleString()}<br>
+                            <br>
+                            <strong>LocalStorage:</strong><br>
+                            beyondcv_user: ${localStorage.getItem('beyondcv_user') ? 'Presente' : 'No presente'}<br>
+                            rememberMe: ${localStorage.getItem('rememberMe') ? 'Sí' : 'No'}
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = '<strong>Estado:</strong> No hay sesión activa ❌';
+                    statusDiv.className = 'status success';
+                    sessionDiv.innerHTML = '';
+                }
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                statusDiv.className = 'status info';
+            }
+        }
+
+        async function clearAllSessions() {
+            const statusDiv = document.getElementById('status');
+            const sessionDiv = document.getElementById('sessionInfo');
+            
+            try {
+                statusDiv.innerHTML = '<strong>Estado:</strong> Limpiando sesiones...';
+                statusDiv.className = 'status info';
+                
+                // 1. Sign out from Supabase
+                const { error } = await supabase.auth.signOut();
+                
+                if (error) {
+                    throw error;
+                }
+                
+                // 2. Clear all localStorage
+                localStorage.clear();
+                
+                // 3. Clear sessionStorage
+                sessionStorage.clear();
+                
+                // 4. Clear specific keys that might exist
+                const keysToRemove = [
+                    'beyondcv_user',
+                    'rememberMe',
+                    'cvData',
+                    'supabase.auth.token',
+                    'sb-ihqyjjbuqxrfjqneobfl-auth-token'
+                ];
+                
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                    sessionStorage.removeItem(key);
+                });
+                
+                statusDiv.innerHTML = '<strong>Estado:</strong> ✅ Todas las sesiones han sido limpiadas correctamente';
+                statusDiv.className = 'status success';
+                sessionDiv.innerHTML = `
+                    <div class="status success">
+                        <strong>Acciones completadas:</strong><br>
+                        ✅ Sesión de Supabase cerrada<br>
+                        ✅ localStorage limpiado<br>
+                        ✅ sessionStorage limpiado<br>
+                        ✅ Tokens de autenticación eliminados<br>
+                        <br>
+                        <strong>Ahora puedes:</strong><br>
+                        1. Ir al inicio y probar el flujo completo<br>
+                        2. O registrarte/iniciar sesión nuevamente
+                    </div>
+                `;
+                
+                console.log('All sessions cleared successfully');
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<strong>Error al limpiar:</strong> ${error.message}`;
+                statusDiv.className = 'status info';
+                console.error('Error clearing sessions:', error);
+            }
+        }
+
+        // Check session status on page load
+        window.addEventListener('load', checkSessionStatus);
+    </script>
+</body>
+</html>
